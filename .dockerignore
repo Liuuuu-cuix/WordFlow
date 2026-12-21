@@ -1,0 +1,10 @@
+.git
+.gitignore
+.env
+uploads/
+frontend/
+.scratch/
+vocabulary_list/
+migrations/
+*.md
+plan.txt
