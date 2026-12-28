@@ -3,6 +3,8 @@ package wordbank
 import (
 	"context"
 	"encoding/csv"
+	"os"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -80,6 +82,31 @@ func TestBuild(t *testing.T) {
 func TestReadCSVRejectsBadHeader(t *testing.T) {
 	if _, err := ReadCSV(strings.NewReader("a,b,c\n1,2,3\n")); err == nil {
 		t.Error("文件头不符时应报错")
+	}
+}
+
+func TestBundledMeanings(t *testing.T) {
+	file, err := os.Open("../../data/words.csv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	entries, err := ReadCSV(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// 每组释义都要有词性，联合词性共用一组中文义项。
+	group := regexp.MustCompile(`^[a-z]+\.( & [a-z]+\.)* [^；]+$`)
+	for _, e := range entries {
+		if e.Meaning == "" && (e.Word == "ar" || e.Word == "ath" || e.Word == "h" || e.Word == "nj.") {
+			continue // 旧词表的残片，无法从原文恢复释义。
+		}
+		for _, part := range strings.Split(e.Meaning, "；") {
+			if !group.MatchString(part) || strings.Contains(part, "序号单词注音释义") {
+				t.Errorf("%s 的词性或释义格式错误：%q", e.Word, part)
+			}
+		}
 	}
 }
 

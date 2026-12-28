@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
 import { Hide, View } from '@element-plus/icons-vue'
-import { ElMessage } from 'element-plus'
 import { api, type ReviewEntry } from '../api'
+import WordMeaning from '../components/WordMeaning.vue'
 
 const words = ref<ReviewEntry[]>([])
 const loading = ref(false)
@@ -29,10 +29,8 @@ async function submit(word: ReviewEntry, feedback: 'FORGOT' | 'VAGUE' | 'REMEMBE
   feedbackLoading.value = word.id
   try {
     const requestId = `${Date.now()}-${Math.random().toString(36).slice(2)}`
-    const result = await api.submitReview(word.id, feedback, requestId)
+    await api.submitReview(word.id, feedback, requestId)
     revealed.delete(word.id)
-    const labels: Record<string, string> = { FORGOT: '忘记了', VAGUE: '模糊', REMEMBERED: '记住了' }
-    ElMessage.success(`${labels[feedback]}，下次复习：${new Date(result.next_review_at).toLocaleString()}`)
     await load()
   } finally {
     feedbackLoading.value = null
@@ -42,8 +40,10 @@ async function submit(word: ReviewEntry, feedback: 'FORGOT' | 'VAGUE' | 'REMEMBE
 
 <template>
   <div>
-    <el-card>
-      <template #header>今日待复习（{{ words.length }}）</template>
+    <el-card class="review" shadow="never">
+      <template #header>
+        <h2>今日待复习 <span class="count">{{ words.length }}</span></h2>
+      </template>
       <el-empty v-if="!loading && words.length === 0" description="今天没有到期的单词" />
       <div v-for="w in words" :key="w.id" class="word-card">
         <div class="word">
@@ -54,12 +54,14 @@ async function submit(word: ReviewEntry, feedback: 'FORGOT' | 'VAGUE' | 'REMEMBE
               {{ revealed.has(w.id) ? '收起释义' : '查看释义' }}
             </span>
           </button>
-          <div v-if="revealed.has(w.id)" class="meaning">{{ w.meaning?.trim() || '暂无释义' }}</div>
+          <div v-if="revealed.has(w.id)" class="meaning">
+            <WordMeaning :meaning="w.meaning" />
+          </div>
         </div>
         <div class="actions">
-          <el-button type="danger" :loading="feedbackLoading === w.id" @click="submit(w, 'FORGOT')">忘记了</el-button>
-          <el-button type="warning" :loading="feedbackLoading === w.id" @click="submit(w, 'VAGUE')">模糊</el-button>
-          <el-button type="success" :loading="feedbackLoading === w.id" @click="submit(w, 'REMEMBERED')">记住了</el-button>
+          <el-button plain type="danger" :loading="feedbackLoading === w.id" @click="submit(w, 'FORGOT')">忘记了</el-button>
+          <el-button plain type="warning" :loading="feedbackLoading === w.id" @click="submit(w, 'VAGUE')">模糊</el-button>
+          <el-button plain type="success" :loading="feedbackLoading === w.id" @click="submit(w, 'REMEMBERED')">记住了</el-button>
         </div>
       </div>
     </el-card>
@@ -67,13 +69,39 @@ async function submit(word: ReviewEntry, feedback: 'FORGOT' | 'VAGUE' | 'REMEMBE
 </template>
 
 <style scoped>
+.review {
+  max-width: 1120px;
+  margin-inline: auto;
+  border-radius: 12px;
+  font-family: system-ui, "Microsoft YaHei", sans-serif;
+}
+.review :deep(.el-card__body) {
+  padding-block: 0;
+}
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+.count {
+  padding: 2px 9px;
+  border-radius: 12px;
+  font-size: 13px;
+  color: var(--el-color-primary-dark-2);
+  background: var(--el-color-primary-light-9);
+}
 .word-card {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px 24px;
-  padding: 16px 8px;
-  border-bottom: 1px solid var(--el-border-color-lighter);
+  padding: 18px 0;
+}
+.word-card + .word-card {
+  border-top: 1px solid var(--el-border-color-lighter);
 }
 .word {
   min-width: 0;
@@ -97,39 +125,51 @@ async function submit(word: ReviewEntry, feedback: 'FORGOT' | 'VAGUE' | 'REMEMBE
 .en {
   font-size: 22px;
   font-weight: 600;
+  color: #1e293b;
 }
 .toggle-label {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 14px;
-  color: var(--el-color-primary);
+  font-size: 13px;
+  color: #58718e;
 }
-.reveal:hover .toggle-label {
+.reveal:hover .toggle-label, .reveal:focus-visible .toggle-label {
   color: var(--el-color-primary-dark-2);
 }
 .meaning {
-  margin-top: 6px;
-  line-height: 1.6;
-  color: var(--el-text-color-regular);
+  margin-top: 9px;
+  font-size: 15px;
 }
 .actions {
   display: flex;
   flex-shrink: 0;
+  gap: 8px;
 }
-@media (max-width: 640px) {
+.actions .el-button {
+  margin: 0;
+  border-radius: 7px;
+}
+.actions .el-button--danger {
+  --el-button-text-color: #b83c44;
+}
+.actions .el-button--warning {
+  --el-button-text-color: #955b0c;
+}
+.actions .el-button--success {
+  --el-button-text-color: #337524;
+}
+@media (max-width: 680px) {
   .word-card {
-    align-items: flex-start;
     flex-direction: column;
-    padding-inline: 0;
+    align-items: stretch;
   }
   .actions {
     flex-wrap: wrap;
-    gap: 8px;
   }
   .actions .el-button {
-    margin: 0;
-    padding-inline: 12px;
+    flex: 1;
+    padding-inline: 8px;
   }
 }
 </style>

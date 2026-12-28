@@ -115,7 +115,9 @@ async function add(ids: number[]) {
         />
       </template>
     </el-table-column>
-    <el-table-column prop="word" label="单词" min-width="112" />
+    <slot name="word">
+      <el-table-column prop="word" label="单词" min-width="112" />
+    </slot>
     <slot />
     <el-table-column label="操作" width="80" align="center" fixed="right">
       <template #default="{ row }">

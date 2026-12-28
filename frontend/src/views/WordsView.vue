@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import WordAddTable from '../components/WordAddTable.vue'
+import WordMeaning from '../components/WordMeaning.vue'
 import {
   api,
   type CompareResult,
@@ -116,7 +117,16 @@ function statusLabel(s: string) {
             empty-text="暂无搜索结果"
             @added="load"
           >
-            <el-table-column prop="meaning" label="释义" show-overflow-tooltip />
+            <template #word>
+              <el-table-column label="单词与释义" min-width="112">
+                <template #default="{ row }">
+                  <div class="entry">
+                    <strong>{{ row.word }}</strong>
+                    <WordMeaning :meaning="row.meaning" />
+                  </div>
+                </template>
+              </el-table-column>
+            </template>
           </WordAddTable>
         </el-card>
       </el-col>
@@ -125,15 +135,19 @@ function statusLabel(s: string) {
         <el-card>
           <template #header>我的单词本</template>
           <el-table :data="notebook" v-loading="loading" height="560">
-            <el-table-column prop="word" label="单词" width="140" />
-            <el-table-column prop="meaning" label="释义" show-overflow-tooltip />
-            <el-table-column label="状态" width="90">
-              <template #default="{ row }">{{ statusLabel(row.status) }}</template>
-            </el-table-column>
-            <el-table-column label="操作" width="150">
+            <el-table-column label="单词与释义">
               <template #default="{ row }">
-                <el-button link type="primary" @click="openDetail(row.word_id, row.word)">详情 / AI</el-button>
-                <el-button link type="danger" :disabled="adding" @click="unlearn(row.word_id)">移出</el-button>
+                <div class="entry notebook">
+                  <div class="term">
+                    <strong>{{ row.word }}</strong>
+                    <span class="status">{{ statusLabel(row.status) }}</span>
+                  </div>
+                  <WordMeaning :meaning="row.meaning" />
+                  <div class="actions">
+                    <el-button link type="primary" @click="openDetail(row.word_id, row.word)">详情 / AI</el-button>
+                    <el-button link type="danger" :disabled="adding" @click="unlearn(row.word_id)">移出</el-button>
+                  </div>
+                </div>
               </template>
             </el-table-column>
           </el-table>
@@ -197,6 +211,53 @@ function statusLabel(s: string) {
 <style scoped>
 .word-panels {
   row-gap: 16px;
+}
+.word-panels .el-card {
+  container-type: inline-size;
+}
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px 12px;
+  align-items: center;
+  padding-block: 3px;
+  font-family: system-ui, "Microsoft YaHei", sans-serif;
+}
+.entry strong {
+  color: var(--el-text-color-primary);
+  font-size: 16px;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+.term {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  align-items: baseline;
+}
+.status {
+  color: var(--el-text-color-regular);
+  font-size: 12px;
+}
+.actions {
+  white-space: nowrap;
+}
+@container (380px <= width < 530px) {
+  .notebook {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .notebook .actions {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+}
+@container (min-width: 530px) {
+  .entry {
+    grid-template-columns: 105px minmax(0, 1fr);
+  }
+  .notebook {
+    grid-template-columns: 112px minmax(0, 1fr) auto;
+  }
 }
 .ai-buttons {
   margin: 12px 0;
