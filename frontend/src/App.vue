@@ -72,4 +72,31 @@ body,
   align-items: center;
   gap: 12px;
 }
+@media (max-width: 800px) {
+  .header {
+    height: auto;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: 12px 12px 0;
+    gap: 6px;
+  }
+  .header .menu {
+    order: 1;
+    flex: 0 0 100%;
+    min-width: 0;
+    justify-content: space-between;
+    overflow-x: auto;
+    --el-menu-horizontal-height: 44px;
+  }
+  .menu .el-menu-item {
+    padding-inline: 6px;
+    line-height: 1.5;
+  }
+  .layout .el-main {
+    padding: 12px;
+  }
+  .layout .el-card {
+    --el-card-padding: 12px;
+  }
+}
 </style>

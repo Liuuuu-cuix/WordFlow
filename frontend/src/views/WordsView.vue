@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
+import WordAddTable from '../components/WordAddTable.vue'
 import {
   api,
   type CompareResult,
@@ -11,11 +12,14 @@ import {
 } from '../api'
 
 const notebook = ref<NotebookEntry[]>([])
+const notebookIds = computed(() => new Set(notebook.value.map(w => w.word_id)))
 const loading = ref(false)
 
 const searchQuery = ref('')
 const searchLevel = ref('')
-const searchResults = ref<{ id: number; word: string; meaning: string; level: string }[]>([])
+const searchResults = ref<{ word_id: number; word: string; meaning: string }[]>([])
+const searching = ref(false)
+const adding = ref(false)
 
 const detailWord = ref<{ id: number; word: string; sentence?: string } | null>(null)
 const detailDialog = ref(false)
@@ -38,13 +42,14 @@ async function load() {
 onMounted(load)
 
 async function search() {
-  searchResults.value = await api.searchWords(searchQuery.value, searchLevel.value)
-}
-
-async function learn(id: number) {
-  await api.learnWord(id)
-  ElMessage.success('已加入单词本')
-  await load()
+  if (adding.value || searching.value) return
+  searching.value = true
+  try {
+    const results = await api.searchWords(searchQuery.value, searchLevel.value)
+    searchResults.value = results.map(({ id, word, meaning }) => ({ word_id: id, word, meaning }))
+  } finally {
+    searching.value = false
+  }
 }
 
 async function unlearn(id: number) {
@@ -89,32 +94,34 @@ function statusLabel(s: string) {
 
 <template>
   <div>
-    <el-row :gutter="16">
-      <el-col :span="10">
+    <el-row :gutter="16" class="word-panels">
+      <el-col :xs="24" :sm="24" :md="10">
         <el-card>
           <template #header>查词并加入单词本</template>
           <el-input v-model="searchQuery" placeholder="输入单词前缀" clearable @keyup.enter="search">
             <template #append>
-              <el-button @click="search">搜索</el-button>
+              <el-button :loading="searching" :disabled="adding" @click="search">搜索</el-button>
             </template>
           </el-input>
           <el-select v-model="searchLevel" placeholder="等级" clearable style="margin: 12px 0; width: 100%">
             <el-option label="四级" value="cet4" />
             <el-option label="六级" value="cet6" />
           </el-select>
-          <el-table :data="searchResults" height="420">
-            <el-table-column prop="word" label="单词" width="130" />
+          <WordAddTable
+            v-model:adding="adding"
+            :words="searchResults"
+            :notebook-ids="notebookIds"
+            :disabled="loading || searching"
+            :height="420"
+            empty-text="暂无搜索结果"
+            @added="load"
+          >
             <el-table-column prop="meaning" label="释义" show-overflow-tooltip />
-            <el-table-column label="操作" width="90">
-              <template #default="{ row }">
-                <el-button link type="primary" @click="learn(row.id)">加入</el-button>
-              </template>
-            </el-table-column>
-          </el-table>
+          </WordAddTable>
         </el-card>
       </el-col>
 
-      <el-col :span="14">
+      <el-col :xs="24" :sm="24" :md="14">
         <el-card>
           <template #header>我的单词本</template>
           <el-table :data="notebook" v-loading="loading" height="560">
@@ -126,7 +133,7 @@ function statusLabel(s: string) {
             <el-table-column label="操作" width="150">
               <template #default="{ row }">
                 <el-button link type="primary" @click="openDetail(row.word_id, row.word)">详情 / AI</el-button>
-                <el-button link type="danger" @click="unlearn(row.word_id)">移出</el-button>
+                <el-button link type="danger" :disabled="adding" @click="unlearn(row.word_id)">移出</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -188,6 +195,9 @@ function statusLabel(s: string) {
 </template>
 
 <style scoped>
+.word-panels {
+  row-gap: 16px;
+}
 .ai-buttons {
   margin: 12px 0;
 }

@@ -2,11 +2,13 @@
 import { onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { api, type CandidateWord, type DocumentItem } from '../api'
+import WordAddTable from '../components/WordAddTable.vue'
 
 const docs = ref<DocumentItem[]>([])
 const loading = ref(false)
 const uploading = ref(false)
 const wordsDialog = ref(false)
+const adding = ref(false)
 const candidates = ref<CandidateWord[]>([])
 const currentDoc = ref<DocumentItem | null>(null)
 
@@ -50,7 +52,9 @@ async function refreshStatus() {
 
 async function showWords(doc: DocumentItem) {
   currentDoc.value = doc
-  candidates.value = await api.documentWords(doc.id)
+  const words = await api.documentWords(doc.id)
+  if (currentDoc.value.id !== doc.id || wordsDialog.value) return
+  candidates.value = words
   wordsDialog.value = true
 }
 
@@ -76,10 +80,11 @@ function statusTag(status: string) {
   return map[status] || { type: 'info', label: status }
 }
 
-async function learn(wordId: number) {
-  await api.learnWord(wordId)
-  ElMessage.success('已加入单词本')
-  if (currentDoc.value) await showWords(currentDoc.value)
+function markAdded(ids: number[]) {
+  const added = new Set(ids)
+  for (const word of candidates.value) {
+    if (added.has(word.word_id)) word.in_notebook = true
+  }
 }
 </script>
 
@@ -98,15 +103,15 @@ async function learn(wordId: number) {
 
       <el-table :data="docs" v-loading="loading" class="table">
         <el-table-column prop="filename" label="文件名" />
-        <el-table-column label="类型" width="80">
+        <el-table-column label="类型" width="64">
           <template #default="{ row }">{{ row.file_type.toUpperCase() }}</template>
         </el-table-column>
-        <el-table-column label="状态" width="110">
+        <el-table-column label="状态" width="96">
           <template #default="{ row }">
             <el-tag :type="statusTag(row.status).type">{{ statusTag(row.status).label }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="240">
+        <el-table-column label="操作" width="112" fixed="right">
           <template #default="{ row }">
             <el-button v-if="row.status === 'completed'" link type="primary" @click="showWords(row)">词汇</el-button>
             <el-button v-if="row.status === 'failed'" link type="warning" @click="retry(row)">重试</el-button>
@@ -116,19 +121,27 @@ async function learn(wordId: number) {
       </el-table>
     </el-card>
 
-    <el-dialog v-model="wordsDialog" :title="`${currentDoc?.filename} 的候选词汇`" width="720px">
-      <el-table :data="candidates">
-        <el-table-column prop="word" label="单词" width="140" />
-        <el-table-column prop="form" label="文中形式" width="120" />
-        <el-table-column prop="context_meaning" label="语境释义" width="120" />
-        <el-table-column prop="sentence" label="原文句子" show-overflow-tooltip />
-        <el-table-column label="操作" width="100">
-          <template #default="{ row }">
-            <el-button v-if="!row.in_notebook" link type="primary" @click="learn(row.word_id)">加入</el-button>
-            <el-tag v-else type="success" size="small">已加入</el-tag>
-          </template>
-        </el-table-column>
-      </el-table>
+    <el-dialog
+      v-model="wordsDialog"
+      :title="`${currentDoc?.filename} 的候选词汇`"
+      width="min(880px, 94vw)"
+      top="8vh"
+      destroy-on-close
+      :close-on-click-modal="!adding"
+      :close-on-press-escape="!adding"
+      :show-close="!adding"
+    >
+      <WordAddTable
+        v-model:adding="adding"
+        :words="candidates"
+        max-height="58vh"
+        empty-text="这篇资料暂无候选词汇"
+        @added="markAdded"
+      >
+        <el-table-column prop="form" label="文中形式" min-width="112" />
+        <el-table-column prop="context_meaning" label="语境释义" min-width="112" />
+        <el-table-column prop="sentence" label="原文句子" min-width="176" show-overflow-tooltip />
+      </WordAddTable>
     </el-dialog>
   </div>
 </template>

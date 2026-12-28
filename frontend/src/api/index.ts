@@ -129,7 +129,8 @@ export const api = {
       '/words',
       { params: { query, level } },
     ),
-  learnWord: (id: number) => http.post<unknown, { created: boolean }>(`/words/${id}/learn`),
+  learnWord: (id: number, silent = false) =>
+    http.post<unknown, { created: boolean }>(`/words/${id}/learn`, undefined, { silent }),
   unlearnWord: (id: number) => http.delete<unknown, { deleted: boolean }>(`/words/${id}/learn`),
   notebook: (status: string) => http.get<unknown, NotebookEntry[]>('/user/words', { params: { status } }),
 
