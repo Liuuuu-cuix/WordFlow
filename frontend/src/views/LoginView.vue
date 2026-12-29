@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useAuthStore } from '../stores/auth'
+import AppBrand from '../components/AppBrand.vue'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -35,8 +36,7 @@ async function submit() {
 <template>
   <div class="login-wrap">
     <el-card class="login-card">
-      <h2 class="title">WordFlow</h2>
-      <p class="subtitle">基于 AI 的英语阅读与词汇记忆系统</p>
+      <AppBrand />
       <el-form @submit.prevent="submit">
         <el-form-item>
           <el-input v-model="username" placeholder="用户名" size="large" />
@@ -68,16 +68,6 @@ async function submit() {
 .login-card {
   width: 360px;
   padding: 8px 12px;
-}
-.title {
-  text-align: center;
-  margin-bottom: 4px;
-}
-.subtitle {
-  text-align: center;
-  color: var(--el-text-color-secondary);
-  font-size: 13px;
-  margin-bottom: 20px;
 }
 .submit {
   width: 100%;

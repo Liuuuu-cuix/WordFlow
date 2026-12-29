@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from './stores/auth'
+import AppBrand from './components/AppBrand.vue'
 
 const auth = useAuthStore()
 const route = useRoute()
@@ -26,7 +27,7 @@ function logout() {
 <template>
   <el-container v-if="showNav" class="layout">
     <el-header class="header">
-      <div class="brand">WordFlow</div>
+      <AppBrand compact />
       <el-menu mode="horizontal" :default-active="route.path" router :ellipsis="false" class="menu">
         <el-menu-item v-for="m in menus" :key="m.path" :index="m.path">{{ m.label }}</el-menu-item>
       </el-menu>
@@ -58,11 +59,6 @@ body,
   gap: 24px;
   border-bottom: 1px solid var(--el-border-color);
 }
-.brand {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--el-color-primary);
-}
 .menu {
   flex: 1;
   border-bottom: none;
@@ -71,8 +67,14 @@ body,
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
 }
-@media (max-width: 800px) {
+.user span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 880px) {
   .header {
     height: auto;
     flex-wrap: wrap;
