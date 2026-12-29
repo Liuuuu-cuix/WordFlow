@@ -8,7 +8,7 @@ import (
 
 func setEnv(t *testing.T, kv map[string]string) {
 	t.Helper()
-	for _, key := range []string{"DB_PASSWORD", "JWT_SECRET", "AI_API_KEY", "AI_MODEL", "EMBEDDING_DIMENSION", "AI_TIMEOUT_SECONDS", "LOG_LEVEL"} {
+	for _, key := range []string{"DB_PASSWORD", "JWT_SECRET", "AI_API_KEY", "AI_MODEL", "RAG_MIN_SCORE", "EMBEDDING_DIMENSION", "AI_TIMEOUT_SECONDS", "LOG_LEVEL"} {
 		t.Setenv(key, "")
 	}
 	for k, v := range kv {
@@ -48,6 +48,9 @@ func TestLoadUsesDefaults(t *testing.T) {
 	if cfg.AI.Timeout != 60*time.Second {
 		t.Errorf("AI 超时默认应为 60s，实际 %v", cfg.AI.Timeout)
 	}
+	if cfg.AI.RAGMinScore != 0.7 {
+		t.Errorf("RAG 默认最低相似度应为 0.7，实际 %v", cfg.AI.RAGMinScore)
+	}
 	if cfg.Embedding.Dimension != 1024 {
 		t.Errorf("Embedding 维度默认应为 1024，实际 %d", cfg.Embedding.Dimension)
 	}
@@ -59,6 +62,7 @@ func TestLoadUsesDefaults(t *testing.T) {
 func TestLoadReadsOverrides(t *testing.T) {
 	env := validEnv()
 	env["AI_TIMEOUT_SECONDS"] = "5"
+	env["RAG_MIN_SCORE"] = "0.55"
 	env["EMBEDDING_DIMENSION"] = "768"
 	env["LOG_LEVEL"] = "debug"
 	setEnv(t, env)
@@ -66,10 +70,20 @@ func TestLoadReadsOverrides(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Load 返回错误: %v", err)
 	}
-	if cfg.AI.Timeout != 5*time.Second || cfg.Embedding.Dimension != 768 {
+	if cfg.AI.Timeout != 5*time.Second || cfg.AI.RAGMinScore != 0.55 || cfg.Embedding.Dimension != 768 {
 		t.Errorf("覆盖值未生效: %+v %+v", cfg.AI, cfg.Embedding)
 	}
 	if cfg.Server.SlogLevel() != -4 {
 		t.Errorf("LOG_LEVEL=debug 时日志级别应为 Debug")
+	}
+}
+
+func TestLoadRejectsInvalidRAGMinScore(t *testing.T) {
+	setEnv(t, validEnv())
+	for _, v := range []string{"abc", "NaN", "+Inf", "-1.01", "1.01"} {
+		t.Setenv("RAG_MIN_SCORE", v)
+		if _, err := Load(); err == nil || !strings.Contains(err.Error(), "RAG_MIN_SCORE") {
+			t.Errorf("应拒绝 RAG_MIN_SCORE=%q，实际错误为 %v", v, err)
+		}
 	}
 }

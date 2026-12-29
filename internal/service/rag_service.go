@@ -12,20 +12,24 @@ import (
 	"wordflow/internal/ai"
 	"wordflow/internal/apperr"
 	"wordflow/internal/model"
-	"wordflow/internal/repository"
 )
+
+type ragDocumentReader interface {
+	FindForUser(id, userID uint) (*model.Document, error)
+}
 
 // RAGService 基于用户上传的文档回答问题：先把问题向量化，再在用户自己的文档中检索相关片段，
 // 最后把片段交给 LLM 生成回答。检索范围始终带上用户过滤条件。
 type RAGService struct {
-	docs      *repository.DocumentRepository
+	docs      ragDocumentReader
 	embedder  Embedder
 	store     VectorStore
 	assistant *ai.Assistant
+	minScore  float32
 }
 
-func NewRAGService(docs *repository.DocumentRepository, embedder Embedder, store VectorStore, assistant *ai.Assistant) *RAGService {
-	return &RAGService{docs: docs, embedder: embedder, store: store, assistant: assistant}
+func NewRAGService(docs ragDocumentReader, embedder Embedder, store VectorStore, assistant *ai.Assistant, minScore float32) *RAGService {
+	return &RAGService{docs: docs, embedder: embedder, store: store, assistant: assistant, minScore: minScore}
 }
 
 type RAGSource struct {
@@ -65,16 +69,23 @@ func (s *RAGService) Chat(ctx context.Context, userID, documentID uint, question
 	if err != nil {
 		return nil, fmt.Errorf("检索文档片段失败: %w", err)
 	}
-	if len(hits) == 0 {
-		return &RAGAnswer{Answer: "根据现有文章内容无法回答这个问题，文章中没有找到相关的依据。", Sources: []RAGSource{}}, nil
-	}
 
+	// Top-K 只限制数量。让提示词和返回的来源共用同一批达标片段。
 	parts := make([]string, 0, len(hits))
 	sources := make([]RAGSource, 0, len(hits))
-	for i, h := range hits {
+	for _, h := range hits {
+		if h.Score < s.minScore {
+			continue
+		}
 		content, _ := h.Payload["content"].(string)
+		if strings.TrimSpace(content) == "" {
+			continue
+		}
 		sources = append(sources, RAGSource{ChunkID: payloadUint(h.Payload["chunk_id"]), Content: content, Score: h.Score})
-		parts = append(parts, fmt.Sprintf("[%d] %s", i+1, content))
+		parts = append(parts, fmt.Sprintf("[%d] %s", len(sources), content))
+	}
+	if len(sources) == 0 {
+		return &RAGAnswer{Answer: "根据现有文章内容无法回答这个问题，文章中没有找到相关的依据。", Sources: sources}, nil
 	}
 
 	start := time.Now()

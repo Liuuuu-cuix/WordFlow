@@ -3,6 +3,7 @@ package config
 import (
 	"fmt"
 	"log/slog"
+	"math"
 	"os"
 	"strconv"
 	"time"
@@ -45,11 +46,12 @@ type Upload struct {
 }
 
 type AI struct {
-	BaseURL  string
-	APIKey   string
-	Model    string
-	RAGModel string
-	Timeout  time.Duration
+	BaseURL     string
+	APIKey      string
+	Model       string
+	RAGModel    string
+	RAGMinScore float32
+	Timeout     time.Duration
 }
 
 type Embedding struct {
@@ -67,6 +69,11 @@ type Qdrant struct {
 // Load 读取 .env（存在时）和环境变量，并校验必填项。
 func Load() (*Config, error) {
 	_ = godotenv.Load()
+
+	minScore, err := strconv.ParseFloat(getenv("RAG_MIN_SCORE", "0.7"), 64)
+	if err != nil || math.IsNaN(minScore) || minScore < -1 || minScore > 1 {
+		return nil, fmt.Errorf("RAG_MIN_SCORE 必须是 -1 到 1 之间的余弦相似度")
+	}
 
 	cfg := &Config{
 		Server: Server{
@@ -90,11 +97,12 @@ func Load() (*Config, error) {
 			MaxSizeMB: int64(getenvInt("UPLOAD_MAX_SIZE_MB", 10)),
 		},
 		AI: AI{
-			BaseURL:  getenv("AI_BASE_URL", "https://api.siliconflow.cn/v1"),
-			APIKey:   os.Getenv("AI_API_KEY"),
-			Model:    getenv("AI_MODEL", "Qwen/Qwen2.5-7B-Instruct"),
-			RAGModel: getenv("AI_RAG_MODEL", "Qwen/Qwen2.5-72B-Instruct"),
-			Timeout:  time.Duration(getenvInt("AI_TIMEOUT_SECONDS", 60)) * time.Second,
+			BaseURL:     getenv("AI_BASE_URL", "https://api.siliconflow.cn/v1"),
+			APIKey:      os.Getenv("AI_API_KEY"),
+			Model:       getenv("AI_MODEL", "Qwen/Qwen2.5-7B-Instruct"),
+			RAGModel:    getenv("AI_RAG_MODEL", "Qwen/Qwen2.5-72B-Instruct"),
+			RAGMinScore: float32(minScore),
+			Timeout:     time.Duration(getenvInt("AI_TIMEOUT_SECONDS", 60)) * time.Second,
 		},
 		Embedding: Embedding{
 			Model:     getenv("EMBEDDING_MODEL", "BAAI/bge-m3"),

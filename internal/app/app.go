@@ -112,7 +112,7 @@ func New(cfg *config.Config, db *gorm.DB, opts *Options) *App {
 		ai.NewAssistant(client),
 	)
 
-	ragService := service.NewRAGService(docRepo, client, vectorStore, ai.NewAssistant(ragClient))
+	ragService := service.NewRAGService(docRepo, client, vectorStore, ai.NewAssistant(ragClient), cfg.AI.RAGMinScore)
 
 	reviewService := service.NewReviewService(
 		repository.NewUserWordRepository(db),

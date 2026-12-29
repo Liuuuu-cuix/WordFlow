@@ -22,7 +22,7 @@ flowchart TD
 - **文档处理**　上传文件后，后端在同一事务中创建文档和任务记录。[解析器](internal/parser/parser.go)提取文本、清理空白，并按段落和句子切分文本块。当前没有 OCR 功能，PDF 需要包含可提取的文字。
 - **选词**　[词库匹配](internal/vocab/bank.go)先识别原文中的四六级单词并处理常见词形变化。[提取步骤](internal/service/extraction_step.go)每个文本块最多取 60 个候选词，每次最多提交 8 个。模型给出语境释义、重要程度和解释，后端[校验候选范围、原文和重要程度](internal/ai/extractor.go)，在每批结果内按词库原形去重。
 - **查词**　单词本支持按前缀查询公共词库，也能查看这个词在自己文章里的用法。单词助手按句子解释词义，按单词缓存例句、近义词辨析和记忆技巧。
-- **文章问答**　[问答服务](internal/service/rag_service.go)先检查文档归属，再把问题转成向量。检索时同时限定用户 ID 和文档 ID，最多取 5 个片段交给问答模型。响应中包含 `answer` 和 `sources`，每条来源带有片段 ID、原文和相似度分数。没有命中时直接提示缺少依据。
+- **文章问答**　[问答服务](internal/service/rag_service.go)先检查文档归属和处理状态，再把问题转成向量。后端按用户 ID 和文档 ID 从 Qdrant 检索最多 5 个片段，只将余弦相似度达到阈值且原文非空的片段交给问答模型。`sources` 按相同顺序返回片段 ID、原文和相似度分数。没有可用片段时，直接提示依据不足，返回空来源列表并跳过问答模型。
 - **复习与统计**　新加入的单词立即进入待复习列表。仪表盘显示新增词数、复习次数、连续学习天数和到期数量。正确率按选择“记住了”的次数占全部复习次数的比例计算。
 
 ## 快速开始
@@ -43,6 +43,7 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 | `JWT_SECRET` | 自行生成的随机签名密钥，默认令牌有效期为 72 小时 |
 | `AI_BASE_URL`、`AI_API_KEY` | 对话与向量接口共用地址和密钥。示例地址为 `https://api.siliconflow.cn/v1`，客户端会拼接 `/chat/completions` 或 `/embeddings` |
 | `AI_MODEL`、`AI_RAG_MODEL` | 前者用于词汇提取和单词助手，后者用于文章问答。选择账号可调用的模型 |
+| `RAG_MIN_SCORE` | 文章问答的最低余弦相似度，默认 `0.7`，范围为 `[-1, 1]`，等于阈值的片段会保留。建议用有答案和无答案的样本评估后调整，修改后重启后端 |
 | `EMBEDDING_MODEL`、`EMBEDDING_DIMENSION` | 示例为 `BAAI/bge-m3` 和 `1024`。输出维度须与 Qdrant 集合一致 |
 | `QDRANT_HOST`、`QDRANT_PORT`、`QDRANT_COLLECTION` | 本地默认使用 `127.0.0.1:6333` 和 `wordflow` 集合 |
 | `UPLOAD_DIR`、`UPLOAD_MAX_SIZE_MB` | 本地默认保存到 `./uploads`，单个文件上限为 10 MB |
