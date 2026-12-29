@@ -2,6 +2,7 @@ package repository
 
 import (
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 
 	"wordflow/internal/model"
 )
@@ -14,13 +15,18 @@ func NewChunkRepository(db *gorm.DB) *ChunkRepository {
 	return &ChunkRepository{db: db}
 }
 
-// ReplaceForDocument 删除文档原有的文本块后写入新的，保证重复解析不会产生重复数据。
-func (r *ChunkRepository) ReplaceForDocument(documentID uint, chunks []model.DocumentChunk) error {
+// CreateIfMissing 锁定文档后再次检查，防止并发解析时覆盖另一任务已提交的文本块。
+func (r *ChunkRepository) CreateIfMissing(documentID uint, chunks []model.DocumentChunk) error {
 	return r.db.Transaction(func(tx *gorm.DB) error {
-		if err := tx.Where("document_id = ?", documentID).Delete(&model.DocumentChunk{}).Error; err != nil {
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
+			Select("id").First(&model.Document{}, documentID).Error; err != nil {
 			return err
 		}
-		if len(chunks) == 0 {
+		var count int64
+		if err := tx.Model(&model.DocumentChunk{}).Where("document_id = ?", documentID).Count(&count).Error; err != nil {
+			return err
+		}
+		if count > 0 {
 			return nil
 		}
 		return tx.Create(&chunks).Error

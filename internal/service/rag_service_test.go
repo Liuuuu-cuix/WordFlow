@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -10,6 +11,7 @@ import (
 	"gorm.io/gorm"
 
 	"wordflow/internal/ai"
+	"wordflow/internal/apperr"
 	"wordflow/internal/model"
 	"wordflow/internal/qdrant"
 	"wordflow/internal/repository"
@@ -77,6 +79,26 @@ func TestRAGChatNoHitsSkipsModel(t *testing.T) {
 	}
 	if *calls != 0 {
 		t.Fatalf("没有检索结果时不应调用模型，实际调用 %d 次", *calls)
+	}
+}
+
+func TestRAGChatRejectsUnfinishedDocuments(t *testing.T) {
+	svc, db, calls := newRAGFixture(t, nil)
+	for _, status := range []string{model.StatusPending, model.StatusProcessing, model.StatusFailed} {
+		t.Run(status, func(t *testing.T) {
+			doc := &model.Document{UserID: 1, Filename: "a.txt", FileType: "txt", Status: status}
+			if err := db.Create(doc).Error; err != nil {
+				t.Fatal(err)
+			}
+			_, err := svc.Chat(context.Background(), doc.UserID, doc.ID, "这篇文章讲了什么？")
+			var appErr *apperr.Error
+			if !errors.As(err, &appErr) || appErr.Status != http.StatusConflict {
+				t.Fatalf("未完成的文档应返回 409，实际: %v", err)
+			}
+		})
+	}
+	if svc.embedder.(*fakeEmbedder).calls != 0 || len(svc.store.(*fakeVectorStore).searched) != 0 || *calls != 0 {
+		t.Fatal("未完成的文档不应调用向量化、检索或问答服务")
 	}
 }
 

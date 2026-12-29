@@ -11,6 +11,7 @@ import (
 
 	"wordflow/internal/ai"
 	"wordflow/internal/apperr"
+	"wordflow/internal/model"
 	"wordflow/internal/repository"
 )
 
@@ -45,11 +46,15 @@ func (s *RAGService) Chat(ctx context.Context, userID, documentID uint, question
 	if strings.TrimSpace(question) == "" {
 		return nil, apperr.BadRequest("问题不能为空")
 	}
-	if _, err := s.docs.FindForUser(documentID, userID); err != nil {
+	doc, err := s.docs.FindForUser(documentID, userID)
+	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, apperr.NotFound("文档不存在")
 		}
 		return nil, fmt.Errorf("查询文档失败: %w", err)
+	}
+	if doc.Status != model.StatusCompleted {
+		return nil, apperr.Conflict("文档尚未处理完成，暂时无法问答")
 	}
 
 	vector, err := s.embedder.Embed(ctx, question)

@@ -51,7 +51,7 @@ func NewDocumentProcessor(
 	}
 }
 
-// Process 处理一条任务：提取文本 → 切分 → 保存文本块 → 执行后续步骤 → 标记完成。
+// Process 读取或创建文本块，依次执行后续步骤，全部成功后标记完成。
 func (p *DocumentProcessor) Process(ctx context.Context, taskID uint) error {
 	var task model.DocumentTask
 	if err := p.tasks.ByID(taskID, &task); err != nil {
@@ -66,17 +66,9 @@ func (p *DocumentProcessor) Process(ctx context.Context, taskID uint) error {
 		return fmt.Errorf("查询文档失败: %w", err)
 	}
 
-	chunks, err := p.splitFile(doc)
+	saved, err := p.loadOrCreateChunks(doc)
 	if err != nil {
 		return err
-	}
-	if err := p.chunks.ReplaceForDocument(doc.ID, chunks); err != nil {
-		return fmt.Errorf("保存文本块失败: %w", err)
-	}
-	// 重新读取以取得数据库生成的 ID，后续步骤需要用它关联词汇和向量。
-	saved, err := p.chunks.ListForDocument(doc.ID)
-	if err != nil {
-		return fmt.Errorf("读取文本块失败: %w", err)
 	}
 
 	for _, step := range p.steps {
@@ -85,6 +77,27 @@ func (p *DocumentProcessor) Process(ctx context.Context, taskID uint) error {
 		}
 	}
 	return p.tasks.Complete(&task)
+}
+
+// 文本块整批提交，块 ID 也是 Qdrant 的点 ID。重试时复用已提交的块，避免生成重复向量。
+func (p *DocumentProcessor) loadOrCreateChunks(doc *model.Document) ([]model.DocumentChunk, error) {
+	saved, err := p.chunks.ListForDocument(doc.ID)
+	if err != nil {
+		return nil, fmt.Errorf("读取文本块失败: %w", err)
+	}
+	if len(saved) > 0 {
+		return saved, nil
+	}
+
+	chunks, err := p.splitFile(doc)
+	if err != nil {
+		return nil, err
+	}
+	if err := p.chunks.CreateIfMissing(doc.ID, chunks); err != nil {
+		return nil, fmt.Errorf("保存文本块失败: %w", err)
+	}
+	// 以数据库实际保存的主键为准，供后续词汇提取和向量化使用。
+	return p.chunks.ListForDocument(doc.ID)
 }
 
 // splitFile 读取文件并提取、切分文本。文件内容问题属于永久错误，不做重试。

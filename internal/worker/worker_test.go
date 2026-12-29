@@ -97,6 +97,43 @@ func TestPollCompletesPendingTask(t *testing.T) {
 	}
 }
 
+func TestRetryReusesSavedChunkIDs(t *testing.T) {
+	f := newFixture(t)
+	doc := f.createDocument(t, "retry.txt", "First part.\n\nSecond part.")
+	var attempts [][]model.DocumentChunk
+	step := StepFunc(func(_ context.Context, _ *model.Document, chunks []model.DocumentChunk) error {
+		attempts = append(attempts, chunks)
+		if len(attempts) == 1 {
+			return errors.New("向量已写入，回填失败")
+		}
+		return nil
+	})
+	processor := NewDocumentProcessor(f.tasks, f.docs, f.chunks, []Step{step})
+	processor.maxChunkChars = 12
+	w := New(f.tasks, processor, nil)
+	w.Poll(context.Background())
+	w.WaitIdle()
+	// 模拟原文件不可用，确认重试直接读取已保存的块。
+	if err := os.Remove(doc.StoragePath); err != nil {
+		t.Fatal(err)
+	}
+	w.Poll(context.Background())
+	w.WaitIdle()
+
+	if task := f.loadTask(t, doc.ID); task.Status != model.StatusCompleted || task.Attempts != 2 {
+		t.Fatalf("重试后应完成，实际: %+v", task)
+	}
+	if len(attempts) != 2 || len(attempts[0]) != 2 || len(attempts[1]) != 2 {
+		t.Fatalf("两次处理都应收到两个文本块，实际: %+v", attempts)
+	}
+	for i, first := range attempts[0] {
+		retry := attempts[1][i]
+		if first.ID == 0 || retry.ID != first.ID || retry.Content != first.Content {
+			t.Fatalf("重试应复用原文本块，首次 %+v，重试 %+v", first, retry)
+		}
+	}
+}
+
 // 同一任务不会被处理两次：第二次轮询时它已不是 pending。
 func TestPollDoesNotProcessTwice(t *testing.T) {
 	f := newFixture(t)
