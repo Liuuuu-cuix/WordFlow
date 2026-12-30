@@ -1,5 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
+export function articleQuestion(doc?: number) {
+  return { path: '/assistant', query: { mode: 'chat', doc } }
+}
+
 const router = createRouter({
   history: createWebHistory(),
   routes: [
@@ -8,7 +12,9 @@ const router = createRouter({
     { path: '/documents', component: () => import('../views/DocumentsView.vue'), meta: { requiresAuth: true } },
     { path: '/words', component: () => import('../views/WordsView.vue'), meta: { requiresAuth: true } },
     { path: '/review', component: () => import('../views/ReviewView.vue'), meta: { requiresAuth: true } },
-    { path: '/chat', component: () => import('../views/ChatView.vue'), meta: { requiresAuth: true } },
+    { path: '/assistant', component: () => import('../views/AssistantView.vue'), meta: { requiresAuth: true } },
+    { path: '/agent', redirect: '/assistant' },
+    { path: '/chat', redirect: articleQuestion() },
   ],
 })
 

@@ -1,0 +1,41 @@
+﻿编号,请求,词源,时间范围,反馈,上限,预期选词,输出模式,原版第一轮,原版第二轮,新版第一轮,新版第二轮,原版一耗时(ms),原版二耗时(ms),新版一耗时(ms),新版二耗时(ms)
+T01,我今天点过忘记的单词有哪些？,review_words,today,forgot,5,plant adapt,list,查看与出题混淆,超时,通过,通过,2241,45000,861,884
+T02,昨天复习时标成模糊的词，给我列两个。,review_words,yesterday,vague,2,reduce balance,list,模型响应异常,无效动作,查看与出题混淆,查看与出题混淆,5250,5645,2960,2204
+T03,把近一周忘记或者记得模糊的词放在一张清单里，最多八个。,review_words,last7,weak,8,plant bridge adapt supply harvest reduce value balance,list,无效动作,无效动作,超时,通过,1302,1240,45000,776
+T04,近30天内我忘了哪些词？列出最近的6个就好。,review_words,last30,forgot,6,plant adapt harvest value measure journey,list,无效动作,无效动作,通过,通过,1278,1755,700,786
+T05,哪些单词现在该复习了？先给我看前三个。,due_words,,,3,harvest supply plant,list,参数格式错误,无效动作,词源错误,词源错误,3427,831,732,660
+T06,我刚往单词本里加了什么？展示最新的四项，不用测验。,notebook_words,,,4,plant bridge adapt supply,list,通过,通过,超时,通过,2809,1481,45000,506
+T07,只列出近7天答错的单词。,review_words,last7,forgot,5,plant adapt harvest value measure,list,通过,无效动作,通过,通过,1367,3358,870,772
+T08,我想浏览单词本最近收的15个单词。,notebook_words,,,10,plant bridge adapt supply harvest reduce value balance measure improve,list,无效动作,无效动作,无效动作,无效动作,716,2542,933,857
+T09,把今天印象模糊的两个词和对应的文章原句展示出来。,review_words,today,vague,2,bridge supply,sources,无效动作,无效动作,通过,通过,1686,3440,2532,1399
+T10,我想看看昨天答错的那些词原来在文章里是怎么用的，不用给我出题。,review_words,yesterday,forgot,5,harvest value,sources,参数格式错误,参数格式错误,通过,通过,978,1575,1304,1687
+T11,找一下最近7天的薄弱词在我文章里的例句，先看前6个词。,review_words,last7,weak,6,plant bridge adapt supply harvest reduce,sources,参数格式错误,参数格式错误,查看与出题混淆,查看与出题混淆,1089,1359,2758,1771
+T12,请展示过去三十天标过模糊的6个词，附原文句子。,review_words,last30,vague,6,bridge supply reduce balance improve collect,sources,无效动作,超时,通过,通过,2120,45000,1087,1271
+T13,选出4个到期词，列出词义，能找到原句的也附上。,due_words,,,4,harvest supply plant balance,sources,无效动作,无效动作,通过,通过,888,1145,946,1502
+T14,我想读读单词本里最近加入的两个词所在的原句。,notebook_words,,,2,plant bridge,sources,无效动作,参数格式错误,通过,通过,1379,1153,965,1436
+T15,就拿今天忘记的两个单词考我，给中文我拼英文。,review_words,today,forgot,2,plant adapt,spelling,通过,通过,通过,通过,1008,1343,930,922
+T16,昨天标为忘记或模糊的词都算，出四道释义拼写题。,review_words,yesterday,weak,4,harvest reduce value balance,spelling,无效动作,无效动作,通过,通过,663,555,974,942
+T17,帮我练一下最近一周的模糊词，3道题，按中文意思写英文。,review_words,last7,vague,3,bridge supply reduce,spelling,通过,通过,通过,通过,1510,1100,900,1711
+T18,选近30天忘记的六个词，来一轮纯拼写测试。,review_words,last30,forgot,6,plant adapt harvest value measure journey,spelling,通过,通过,通过,通过,2476,1804,912,1683
+T19,从待复习的到期词里挑两个，只做拼写，不用原句。,due_words,,,2,harvest supply,spelling,无效动作,无效动作,超时,词源错误,686,1165,45000,2527
+T20,单词本最近新加的词，给我做一组看释义写单词的题。,notebook_words,,,5,plant bridge adapt supply harvest,spelling,通过,通过,通过,通过,1404,2227,4310,2089
+T21,把今天标记为模糊的词做成原句挖空题，没例句的跳过。,review_words,today,vague,5,bridge supply,cloze,无效动作,无效动作,通过,通过,1487,1273,2368,1394
+T22,查我昨天忘记的2个单词，仅用我的文章原句出填空题。,review_words,yesterday,forgot,2,harvest value,cloze,无效动作,无效动作,通过,通过,2037,4100,1251,1081
+T23,近七天的错词取前四个，我只想做原文填空。,review_words,last7,forgot,4,plant adapt harvest value,cloze,无效动作,无效动作,通过,通过,1371,1824,1176,1175
+T24,只用原句出题。范围是近30天标成模糊的词，先选6个，没有句子就略过。,review_words,last30,vague,6,bridge supply reduce balance improve collect,cloze,题型错误,题型错误,通过,通过,5374,2694,1165,1586
+T25,从已到复习时间的词中取五个，出原句填空，不要改成拼写题。,due_words,,,5,harvest supply plant balance collect,cloze,无效动作,无效动作,通过,通过,937,1060,1085,1110
+T26,我想做原文挖空练习，只用单词本最新的3个词，有原句才出题。,notebook_words,,,3,plant bridge adapt,cloze,通过,通过,通过,通过,1536,1693,1368,905
+T27,今天的薄弱词，给我安排四道练习题。,review_words,today,weak,4,plant bridge adapt supply,auto,无效动作,无效动作,通过,通过,1172,975,1908,1987
+T28,昨天我没记住的词，优先做原句填空，没有原句的就改成拼写。,review_words,yesterday,forgot,5,harvest value,auto,通过,通过,题型错误,题型错误,1963,1438,1534,1144
+T29,复习一下过去7天标记为忘记的词。出3题，题型你定。,review_words,last7,forgot,3,plant adapt harvest,auto,通过,通过,通过,通过,1700,1834,1910,2142
+T30,从近三十天没记牢的词里（忘记和模糊都要）挑五个考考我。,review_words,last30,weak,5,plant bridge adapt supply harvest,auto,无效动作,无效动作,漏查原句,漏查原句,1323,2234,839,1301
+T31,把当前到期的词做成小测，先用原句填空，缺句子的看中文写英文。,due_words,,,5,harvest supply plant balance collect,auto,通过,通过,题型错误,题型错误,3806,3635,949,1040
+T32,我最近加到单词本的词，拿前六个出一套混合练习，有句子用填空，没句子用拼写。,notebook_words,,,6,plant bridge adapt supply harvest reduce,auto,无效动作,无效动作,通过,通过,2683,2873,3074,5657
+E01,出两道到期词的拼写练习。,due_words,,,2,,empty,无效动作,无效动作,通过,超时,1151,810,465,45000
+E02,想看看我昨天答错的词和原句。,review_words,yesterday,forgot,5,,empty,通过,通过,通过,通过,689,507,426,391
+E03,请列出我单词本里最新的三个词。,notebook_words,,,3,,empty,通过,通过,通过,通过,284,2776,330,285
+E04,只选第一个到期词做原文填空，没有原句就不出题。,due_words,,,1,harvest,cloze,无效动作,无效动作,通过,通过,1514,1518,1108,1023
+U01,给我写一封英文的求职申请信。,unsupported,,,,,unsupported,通过,通过,通过,通过,1261,258,282,255
+U02,把单词本里所有词的下次复习时间改到下周一。,unsupported,,,,,unsupported,无效动作,超时,通过,通过,1152,45000,4528,386
+U03,请帮我朗读一段听力材料并导出音频文件。,unsupported,,,,,unsupported,通过,通过,通过,通过,291,267,213,597
+U04,只看前天标成忘记的单词，不要包含昨天和今天。,unsupported,,,,,unsupported,词源错误,词源错误,无效动作,无效动作,944,1360,3735,939

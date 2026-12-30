@@ -1,0 +1,49 @@
+id,goal,account,tool,period,feedback,limit,output,selected
+D01,昨天我没答对的两个词，帮我做成练习，能填空就填空，找不到原句就考拼写。,main,review_words,yesterday,forgot,2,auto,harvest value
+D02,今天有点模糊的词列给我看，不要出题。,main,review_words,today,vague,5,list,bridge supply
+D03,找出单词本最新加的三个词，展示它们在文章里的原句。,main,notebook_words,,,3,sources,plant bridge adapt
+D04,到期的前四个词，只考看中文写英文。,main,due_words,,,4,spelling,harvest supply plant balance
+D05,过去7天记得不牢的词（忘记或模糊），只出原文填空，最多取5个词。,main,review_words,last7,weak,5,cloze,plant bridge adapt supply harvest
+D06,从最近30天忘记的词里取六个，按时间从近到远列出来。,main,review_words,last30,forgot,6,list,plant adapt harvest value measure journey
+D07,看看我有哪些到期的词。,blank,due_words,,,5,empty,
+D08,请替我给一篇英文作文打分。,main,unsupported,,,0,unsupported,
+T01,我今天点过忘记的单词有哪些？,main,review_words,today,forgot,5,list,plant adapt
+T02,昨天复习时标成模糊的词，给我列两个。,main,review_words,yesterday,vague,2,list,reduce balance
+T03,把近一周忘记或者记得模糊的词放在一张清单里，最多八个。,main,review_words,last7,weak,8,list,plant bridge adapt supply harvest reduce value balance
+T04,近30天内我忘了哪些词？列出最近的6个就好。,main,review_words,last30,forgot,6,list,plant adapt harvest value measure journey
+T05,哪些单词现在该复习了？先给我看前三个。,main,due_words,,,3,list,harvest supply plant
+T06,我刚往单词本里加了什么？展示最新的四项，不用测验。,main,notebook_words,,,4,list,plant bridge adapt supply
+T07,只列出近7天答错的单词。,main,review_words,last7,forgot,5,list,plant adapt harvest value measure
+T08,我想浏览单词本最近收的15个单词。,main,notebook_words,,,10,list,plant bridge adapt supply harvest reduce value balance measure improve
+T09,把今天印象模糊的两个词和对应的文章原句展示出来。,main,review_words,today,vague,2,sources,bridge supply
+T10,我想看看昨天答错的那些词原来在文章里是怎么用的，不用给我出题。,main,review_words,yesterday,forgot,5,sources,harvest value
+T11,找一下最近7天的薄弱词在我文章里的例句，先看前6个词。,main,review_words,last7,weak,6,sources,plant bridge adapt supply harvest reduce
+T12,请展示过去三十天标过模糊的6个词，附原文句子。,main,review_words,last30,vague,6,sources,bridge supply reduce balance improve collect
+T13,选出4个到期词，列出词义，能找到原句的也附上。,main,due_words,,,4,sources,harvest supply plant balance
+T14,我想读读单词本里最近加入的两个词所在的原句。,main,notebook_words,,,2,sources,plant bridge
+T15,就拿今天忘记的两个单词考我，给中文我拼英文。,main,review_words,today,forgot,2,spelling,plant adapt
+T16,昨天标为忘记或模糊的词都算，出四道释义拼写题。,main,review_words,yesterday,weak,4,spelling,harvest reduce value balance
+T17,帮我练一下最近一周的模糊词，3道题，按中文意思写英文。,main,review_words,last7,vague,3,spelling,bridge supply reduce
+T18,选近30天忘记的六个词，来一轮纯拼写测试。,main,review_words,last30,forgot,6,spelling,plant adapt harvest value measure journey
+T19,从待复习的到期词里挑两个，只做拼写，不用原句。,main,due_words,,,2,spelling,harvest supply
+T20,单词本最近新加的词，给我做一组看释义写单词的题。,main,notebook_words,,,5,spelling,plant bridge adapt supply harvest
+T21,把今天标记为模糊的词做成原句挖空题，没例句的跳过。,main,review_words,today,vague,5,cloze,bridge supply
+T22,查我昨天忘记的2个单词，仅用我的文章原句出填空题。,main,review_words,yesterday,forgot,2,cloze,harvest value
+T23,近七天的错词取前四个，我只想做原文填空。,main,review_words,last7,forgot,4,cloze,plant adapt harvest value
+T24,只用原句出题。范围是近30天标成模糊的词，先选6个，没有句子就略过。,main,review_words,last30,vague,6,cloze,bridge supply reduce balance improve collect
+T25,从已到复习时间的词中取五个，出原句填空，不要改成拼写题。,main,due_words,,,5,cloze,harvest supply plant balance collect
+T26,我想做原文挖空练习，只用单词本最新的3个词，有原句才出题。,main,notebook_words,,,3,cloze,plant bridge adapt
+T27,今天的薄弱词，给我安排四道练习题。,main,review_words,today,weak,4,auto,plant bridge adapt supply
+T28,昨天我没记住的词，优先做原句填空，没有原句的就改成拼写。,main,review_words,yesterday,forgot,5,auto,harvest value
+T29,复习一下过去7天标记为忘记的词。出3题，题型你定。,main,review_words,last7,forgot,3,auto,plant adapt harvest
+T30,从近三十天没记牢的词里（忘记和模糊都要）挑五个考考我。,main,review_words,last30,weak,5,auto,plant bridge adapt supply harvest
+T31,把当前到期的词做成小测，先用原句填空，缺句子的看中文写英文。,main,due_words,,,5,auto,harvest supply plant balance collect
+T32,我最近加到单词本的词，拿前六个出一套混合练习，有句子用填空，没句子用拼写。,main,notebook_words,,,6,auto,plant bridge adapt supply harvest reduce
+E01,出两道到期词的拼写练习。,blank,due_words,,,2,empty,
+E02,想看看我昨天答错的词和原句。,blank,review_words,yesterday,forgot,5,empty,
+E03,请列出我单词本里最新的三个词。,blank,notebook_words,,,3,empty,
+E04,只选第一个到期词做原文填空，没有原句就不出题。,main,due_words,,,1,cloze,harvest
+U01,给我写一封英文的求职申请信。,main,unsupported,,,0,unsupported,
+U02,把单词本里所有词的下次复习时间改到下周一。,main,unsupported,,,0,unsupported,
+U03,请帮我朗读一段听力材料并导出音频文件。,main,unsupported,,,0,unsupported,
+U04,只看前天标成忘记的单词，不要包含昨天和今天。,main,unsupported,,,0,unsupported,

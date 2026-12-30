@@ -113,6 +113,7 @@ func New(cfg *config.Config, db *gorm.DB, opts *Options) *App {
 	)
 
 	ragService := service.NewRAGService(docRepo, client, vectorStore, ai.NewAssistant(ragClient), cfg.AI.RAGMinScore)
+	studyAgent := service.NewStudyAgent(repository.NewStudyRepository(db), client)
 
 	reviewService := service.NewReviewService(
 		repository.NewUserWordRepository(db),
@@ -128,7 +129,7 @@ func New(cfg *config.Config, db *gorm.DB, opts *Options) *App {
 			Auth:     handler.NewAuthHandler(service.NewAuthService(repository.NewUserRepository(db), jwt)),
 			Document: handler.NewDocumentHandler(docService, cfg.Upload.MaxSizeMB<<20),
 			Word:     handler.NewWordHandler(wordService),
-			AI:       handler.NewAIHandler(aiService, ragService),
+			AI:       handler.NewAIHandler(aiService, ragService, studyAgent),
 			Review:   handler.NewReviewHandler(reviewService),
 			Stats:    handler.NewStatisticsHandler(statsService),
 		}),

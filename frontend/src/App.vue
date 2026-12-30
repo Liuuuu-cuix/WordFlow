@@ -15,7 +15,7 @@ const menus = [
   { path: '/documents', label: '我的资料' },
   { path: '/words', label: '单词本' },
   { path: '/review', label: '复习' },
-  { path: '/chat', label: 'AI 问答' },
+  { path: '/assistant', label: 'AI助手' },
 ]
 
 function logout() {
@@ -74,7 +74,7 @@ body,
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-@media (max-width: 880px) {
+@media (max-width: 960px) {
   .header {
     height: auto;
     flex-wrap: wrap;

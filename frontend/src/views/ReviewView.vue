@@ -42,7 +42,10 @@ async function submit(word: ReviewEntry, feedback: 'FORGOT' | 'VAGUE' | 'REMEMBE
   <div>
     <el-card class="review" shadow="never">
       <template #header>
-        <h2>今日待复习 <span class="count">{{ words.length }}</span></h2>
+        <div class="heading">
+          <h2>今日待复习 <span class="count">{{ words.length }}</span></h2>
+          <router-link to="/assistant">用错词练习 →</router-link>
+        </div>
       </template>
       <el-empty v-if="!loading && words.length === 0" description="今天没有到期的单词" />
       <div v-for="w in words" :key="w.id" class="word-card">
@@ -77,6 +80,18 @@ async function submit(word: ReviewEntry, feedback: 'FORGOT' | 'VAGUE' | 'REMEMBE
 }
 .review :deep(.el-card__body) {
   padding-block: 0;
+}
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.heading a {
+  color: var(--el-color-primary-dark-2);
+  text-decoration: none;
+  font-size: 14px;
 }
 h2 {
   display: flex;

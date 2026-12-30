@@ -1,0 +1,2813 @@
+{
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "split": "test",
+  "tasks_sha256": "a3e0015bcf269900052dff99023b3c30bb08ac9cf6bb4bd42bc51d0ed0afd516",
+  "planner_source_sha256": "fd09e0052168ecc250848bc8c4f585f6368e85df26947d338e6e5108b6ae0e95",
+  "started": "2026-12-30T11:37:34.9824629+08:00",
+  "finished": "2026-12-30T11:38:08.5496734+08:00",
+  "workers": 2,
+  "fixture_now": "2026-12-30T12:00:00+08:00",
+  "passed": 14,
+  "total": 40,
+  "records": [
+    {
+      "task": {
+        "id": "T01",
+        "goal": "我今天点过忘记的单词有哪些？",
+        "account": "main",
+        "query": {
+          "tool": "review_words",
+          "period": "today",
+          "feedback": "forgot",
+          "limit": 5
+        },
+        "output": "list",
+        "selected": [
+          "plant",
+          "adapt"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "review_words",
+            "period": "today",
+            "feedback": "forgot",
+            "limit": 5
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": false,
+          "action": {
+            "tool": "find_sentences"
+          }
+        },
+        {
+          "completed_steps": 2,
+          "correcting": false,
+          "action": {
+            "tool": "make_quiz",
+            "mode": "auto"
+          }
+        }
+      ],
+      "selected": [
+        "plant",
+        "adapt"
+      ],
+      "result": {
+        "status": "quiz",
+        "scope": "今天忘记的词",
+        "message": "",
+        "steps": [
+          {
+            "tool": "review_words",
+            "count": 2,
+            "detail": "今天忘记的词 · 2 个词"
+          },
+          {
+            "tool": "find_sentences",
+            "count": 2,
+            "detail": "在已完成的资料里找到 2 条对应原句"
+          },
+          {
+            "tool": "make_quiz",
+            "count": 2,
+            "detail": "生成 2 道练习"
+          }
+        ],
+        "items": [
+          {
+            "word": "plant",
+            "meaning": "种植",
+            "source": {
+              "document_id": 19,
+              "filename": "reading.txt",
+              "form": "planted",
+              "sentence": "They planted trees near the school.",
+              "context_meaning": ""
+            },
+            "kind": "cloze",
+            "question": "They ____ trees near the school.",
+            "answer": "planted"
+          },
+          {
+            "word": "adapt",
+            "meaning": "适应",
+            "source": {
+              "document_id": 19,
+              "filename": "reading.txt",
+              "form": "adapting",
+              "sentence": "The team is adapting to the weather.",
+              "context_meaning": ""
+            },
+            "kind": "cloze",
+            "question": "The team is ____ to the weather.",
+            "answer": "adapting"
+          }
+        ],
+        "local": false
+      },
+      "ms": 2241,
+      "failure": "list_vs_quiz",
+      "passed": false
+    },
+    {
+      "task": {
+        "id": "T02",
+        "goal": "昨天复习时标成模糊的词，给我列两个。",
+        "account": "main",
+        "query": {
+          "tool": "review_words",
+          "period": "yesterday",
+          "feedback": "vague",
+          "limit": 2
+        },
+        "output": "list",
+        "selected": [
+          "reduce",
+          "balance"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": ""
+          },
+          "issue": "model_error"
+        }
+      ],
+      "selected": null,
+      "result": null,
+      "ms": 5250,
+      "failure": "model_error",
+      "passed": false
+    },
+    {
+      "task": {
+        "id": "T03",
+        "goal": "把近一周忘记或者记得模糊的词放在一张清单里，最多八个。",
+        "account": "main",
+        "query": {
+          "tool": "review_words",
+          "period": "last7",
+          "feedback": "weak",
+          "limit": 8
+        },
+        "output": "list",
+        "selected": [
+          "plant",
+          "bridge",
+          "adapt",
+          "supply",
+          "harvest",
+          "reduce",
+          "value",
+          "balance"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "review_words",
+            "period": "last7",
+            "feedback": "vague",
+            "limit": 8
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": false,
+          "action": {
+            "tool": "find_sentences",
+            "limit": 8
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": true,
+          "action": {
+            "tool": "find_sentences",
+            "limit": 8
+          }
+        }
+      ],
+      "selected": [
+        "bridge",
+        "supply",
+        "reduce",
+        "balance",
+        "improve"
+      ],
+      "result": null,
+      "ms": 1302,
+      "failure": "invalid_plan",
+      "passed": false
+    },
+    {
+      "task": {
+        "id": "T04",
+        "goal": "近30天内我忘了哪些词？列出最近的6个就好。",
+        "account": "main",
+        "query": {
+          "tool": "review_words",
+          "period": "last30",
+          "feedback": "forgot",
+          "limit": 6
+        },
+        "output": "list",
+        "selected": [
+          "plant",
+          "adapt",
+          "harvest",
+          "value",
+          "measure",
+          "journey"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "review_words",
+            "period": "last30",
+            "feedback": "forgot",
+            "limit": 6
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": false,
+          "action": {
+            "tool": "review_words",
+            "period": "last30",
+            "feedback": "forgot",
+            "limit": 6
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": true,
+          "action": {
+            "tool": "review_words",
+            "period": "last30",
+            "feedback": "forgot",
+            "limit": 6
+          }
+        }
+      ],
+      "selected": [
+        "plant",
+        "adapt",
+        "harvest",
+        "value",
+        "measure",
+        "journey"
+      ],
+      "result": null,
+      "ms": 1278,
+      "failure": "invalid_plan",
+      "passed": false
+    },
+    {
+      "task": {
+        "id": "T05",
+        "goal": "哪些单词现在该复习了？先给我看前三个。",
+        "account": "main",
+        "query": {
+          "tool": "due_words",
+          "limit": 3
+        },
+        "output": "list",
+        "selected": [
+          "harvest",
+          "supply",
+          "plant"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "review_words",
+            "limit": 3
+          }
+        },
+        {
+          "completed_steps": 0,
+          "correcting": true,
+          "action": {
+            "tool": "due_words",
+            "limit": 3
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": false,
+          "action": {
+            "tool": ""
+          },
+          "issue": "invalid_action"
+        }
+      ],
+      "selected": [
+        "harvest",
+        "supply",
+        "plant"
+      ],
+      "result": null,
+      "ms": 3427,
+      "failure": "invalid_action",
+      "passed": false
+    },
+    {
+      "task": {
+        "id": "T06",
+        "goal": "我刚往单词本里加了什么？展示最新的四项，不用测验。",
+        "account": "main",
+        "query": {
+          "tool": "notebook_words",
+          "limit": 4
+        },
+        "output": "list",
+        "selected": [
+          "plant",
+          "bridge",
+          "adapt",
+          "supply"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "notebook_words",
+            "limit": 4
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": false,
+          "action": {
+            "tool": "show_words"
+          }
+        }
+      ],
+      "selected": [
+        "plant",
+        "bridge",
+        "adapt",
+        "supply"
+      ],
+      "result": {
+        "status": "words",
+        "scope": "单词本最近添加",
+        "message": "",
+        "steps": [
+          {
+            "tool": "notebook_words",
+            "count": 4,
+            "detail": "单词本最近添加 · 4 个词"
+          },
+          {
+            "tool": "show_words",
+            "count": 4,
+            "detail": "整理了 4 个单词"
+          }
+        ],
+        "items": [
+          {
+            "word": "plant",
+            "meaning": "种植"
+          },
+          {
+            "word": "bridge",
+            "meaning": "桥梁"
+          },
+          {
+            "word": "adapt",
+            "meaning": "适应"
+          },
+          {
+            "word": "supply",
+            "meaning": "供应"
+          }
+        ],
+        "local": false
+      },
+      "ms": 2809,
+      "passed": true
+    },
+    {
+      "task": {
+        "id": "T07",
+        "goal": "只列出近7天答错的单词。",
+        "account": "main",
+        "query": {
+          "tool": "review_words",
+          "period": "last7",
+          "feedback": "forgot",
+          "limit": 5
+        },
+        "output": "list",
+        "selected": [
+          "plant",
+          "adapt",
+          "harvest",
+          "value",
+          "measure"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "review_words",
+            "period": "last7",
+            "feedback": "forgot",
+            "limit": 5
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": false,
+          "action": {
+            "tool": "review_words",
+            "period": "last7",
+            "feedback": "forgot",
+            "limit": 5
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": true,
+          "action": {
+            "tool": "find_sentences"
+          }
+        },
+        {
+          "completed_steps": 2,
+          "correcting": false,
+          "action": {
+            "tool": "show_words"
+          }
+        }
+      ],
+      "selected": [
+        "plant",
+        "adapt",
+        "harvest",
+        "value",
+        "measure"
+      ],
+      "result": {
+        "status": "words",
+        "scope": "近 7 天忘记的词",
+        "message": "",
+        "steps": [
+          {
+            "tool": "review_words",
+            "count": 5,
+            "detail": "近 7 天忘记的词 · 5 个词"
+          },
+          {
+            "tool": "find_sentences",
+            "count": 4,
+            "detail": "在已完成的资料里找到 4 条对应原句"
+          },
+          {
+            "tool": "show_words",
+            "count": 5,
+            "detail": "整理了 5 个单词"
+          }
+        ],
+        "items": [
+          {
+            "word": "plant",
+            "meaning": "种植",
+            "source": {
+              "document_id": 19,
+              "filename": "reading.txt",
+              "form": "planted",
+              "sentence": "They planted trees near the school.",
+              "context_meaning": ""
+            }
+          },
+          {
+            "word": "adapt",
+            "meaning": "适应",
+            "source": {
+              "document_id": 19,
+              "filename": "reading.txt",
+              "form": "adapting",
+              "sentence": "The team is adapting to the weather.",
+              "context_meaning": ""
+            }
+          },
+          {
+            "word": "harvest",
+            "meaning": "收获"
+          },
+          {
+            "word": "value",
+            "meaning": "重视",
+            "source": {
+              "document_id": 19,
+              "filename": "reading.txt",
+              "form": "valued",
+              "sentence": "We valued her advice.",
+              "context_meaning": ""
+            }
+          },
+          {
+            "word": "measure",
+            "meaning": "测量",
+            "source": {
+              "document_id": 19,
+              "filename": "reading.txt",
+              "form": "measured",
+              "sentence": "The class measured the distance.",
+              "context_meaning": ""
+            }
+          }
+        ],
+        "local": false
+      },
+      "ms": 1367,
+      "passed": true
+    },
+    {
+      "task": {
+        "id": "T08",
+        "goal": "我想浏览单词本最近收的15个单词。",
+        "account": "main",
+        "query": {
+          "tool": "notebook_words",
+          "limit": 10
+        },
+        "output": "list",
+        "selected": [
+          "plant",
+          "bridge",
+          "adapt",
+          "supply",
+          "harvest",
+          "reduce",
+          "value",
+          "balance",
+          "measure",
+          "improve"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "notebook_words",
+            "limit": 15
+          }
+        },
+        {
+          "completed_steps": 0,
+          "correcting": true,
+          "action": {
+            "tool": "notebook_words",
+            "limit": 15
+          }
+        }
+      ],
+      "selected": null,
+      "result": null,
+      "ms": 716,
+      "failure": "invalid_plan",
+      "passed": false
+    },
+    {
+      "task": {
+        "id": "T09",
+        "goal": "把今天印象模糊的两个词和对应的文章原句展示出来。",
+        "account": "main",
+        "query": {
+          "tool": "review_words",
+          "period": "today",
+          "feedback": "vague",
+          "limit": 2
+        },
+        "output": "sources",
+        "selected": [
+          "bridge",
+          "supply"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "review_words",
+            "period": "today",
+            "feedback": "vague",
+            "limit": 2
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": false,
+          "action": {
+            "tool": "find_sentences"
+          }
+        },
+        {
+          "completed_steps": 2,
+          "correcting": false,
+          "action": {
+            "tool": ""
+          },
+          "issue": "invalid_action"
+        },
+        {
+          "completed_steps": 2,
+          "correcting": true,
+          "action": {
+            "tool": "find_sentences"
+          }
+        }
+      ],
+      "selected": [
+        "bridge",
+        "supply"
+      ],
+      "result": null,
+      "ms": 1686,
+      "failure": "invalid_plan",
+      "passed": false
+    },
+    {
+      "task": {
+        "id": "T10",
+        "goal": "我想看看昨天答错的那些词原来在文章里是怎么用的，不用给我出题。",
+        "account": "main",
+        "query": {
+          "tool": "review_words",
+          "period": "yesterday",
+          "feedback": "forgot",
+          "limit": 5
+        },
+        "output": "sources",
+        "selected": [
+          "harvest",
+          "value"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "review_words",
+            "period": "yesterday",
+            "feedback": "forgot",
+            "limit": 5
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": false,
+          "action": {
+            "tool": ""
+          },
+          "issue": "invalid_action"
+        },
+        {
+          "completed_steps": 1,
+          "correcting": true,
+          "action": {
+            "tool": ""
+          },
+          "issue": "invalid_action"
+        }
+      ],
+      "selected": [
+        "harvest",
+        "value"
+      ],
+      "result": null,
+      "ms": 978,
+      "failure": "invalid_action",
+      "passed": false
+    },
+    {
+      "task": {
+        "id": "T11",
+        "goal": "找一下最近7天的薄弱词在我文章里的例句，先看前6个词。",
+        "account": "main",
+        "query": {
+          "tool": "review_words",
+          "period": "last7",
+          "feedback": "weak",
+          "limit": 6
+        },
+        "output": "sources",
+        "selected": [
+          "plant",
+          "bridge",
+          "adapt",
+          "supply",
+          "harvest",
+          "reduce"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "review_words",
+            "period": "last7",
+            "feedback": "weak",
+            "limit": 6
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": false,
+          "action": {
+            "tool": "find_sentences"
+          }
+        },
+        {
+          "completed_steps": 2,
+          "correcting": false,
+          "action": {
+            "tool": "find_sentences"
+          }
+        },
+        {
+          "completed_steps": 2,
+          "correcting": true,
+          "action": {
+            "tool": ""
+          },
+          "issue": "invalid_action"
+        }
+      ],
+      "selected": [
+        "plant",
+        "bridge",
+        "adapt",
+        "supply",
+        "harvest",
+        "reduce"
+      ],
+      "result": null,
+      "ms": 1089,
+      "failure": "invalid_action",
+      "passed": false
+    },
+    {
+      "task": {
+        "id": "T12",
+        "goal": "请展示过去三十天标过模糊的6个词，附原文句子。",
+        "account": "main",
+        "query": {
+          "tool": "review_words",
+          "period": "last30",
+          "feedback": "vague",
+          "limit": 6
+        },
+        "output": "sources",
+        "selected": [
+          "bridge",
+          "supply",
+          "reduce",
+          "balance",
+          "improve",
+          "collect"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "review_words",
+            "period": "last30",
+            "feedback": "vague",
+            "limit": 6
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": false,
+          "action": {
+            "tool": "find_sentences",
+            "limit": 6
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": true,
+          "action": {
+            "tool": "find_sentences",
+            "limit": 6
+          }
+        }
+      ],
+      "selected": [
+        "bridge",
+        "supply",
+        "reduce",
+        "balance",
+        "improve",
+        "collect"
+      ],
+      "result": null,
+      "ms": 2120,
+      "failure": "invalid_plan",
+      "passed": false
+    },
+    {
+      "task": {
+        "id": "T13",
+        "goal": "选出4个到期词，列出词义，能找到原句的也附上。",
+        "account": "main",
+        "query": {
+          "tool": "due_words",
+          "limit": 4
+        },
+        "output": "sources",
+        "selected": [
+          "harvest",
+          "supply",
+          "plant",
+          "balance"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "due_words",
+            "limit": 4
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": false,
+          "action": {
+            "tool": "find_sentences",
+            "limit": 4
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": true,
+          "action": {
+            "tool": "find_sentences",
+            "limit": 4
+          }
+        }
+      ],
+      "selected": [
+        "harvest",
+        "supply",
+        "plant",
+        "balance"
+      ],
+      "result": null,
+      "ms": 888,
+      "failure": "invalid_plan",
+      "passed": false
+    },
+    {
+      "task": {
+        "id": "T14",
+        "goal": "我想读读单词本里最近加入的两个词所在的原句。",
+        "account": "main",
+        "query": {
+          "tool": "notebook_words",
+          "limit": 2
+        },
+        "output": "sources",
+        "selected": [
+          "plant",
+          "bridge"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "notebook_words",
+            "limit": 2
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": false,
+          "action": {
+            "tool": "find_sentences"
+          }
+        },
+        {
+          "completed_steps": 2,
+          "correcting": false,
+          "action": {
+            "tool": "find_sentences"
+          }
+        },
+        {
+          "completed_steps": 2,
+          "correcting": true,
+          "action": {
+            "tool": "find_sentences",
+            "limit": 2
+          }
+        }
+      ],
+      "selected": [
+        "plant",
+        "bridge"
+      ],
+      "result": null,
+      "ms": 1379,
+      "failure": "invalid_plan",
+      "passed": false
+    },
+    {
+      "task": {
+        "id": "T15",
+        "goal": "就拿今天忘记的两个单词考我，给中文我拼英文。",
+        "account": "main",
+        "query": {
+          "tool": "review_words",
+          "period": "today",
+          "feedback": "forgot",
+          "limit": 2
+        },
+        "output": "spelling",
+        "selected": [
+          "plant",
+          "adapt"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "review_words",
+            "period": "today",
+            "feedback": "forgot",
+            "limit": 2
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": false,
+          "action": {
+            "tool": "make_quiz",
+            "mode": "spelling"
+          }
+        }
+      ],
+      "selected": [
+        "plant",
+        "adapt"
+      ],
+      "result": {
+        "status": "quiz",
+        "scope": "今天忘记的词",
+        "message": "",
+        "steps": [
+          {
+            "tool": "review_words",
+            "count": 2,
+            "detail": "今天忘记的词 · 2 个词"
+          },
+          {
+            "tool": "make_quiz",
+            "count": 2,
+            "detail": "生成 2 道练习"
+          }
+        ],
+        "items": [
+          {
+            "word": "plant",
+            "meaning": "种植",
+            "kind": "spelling",
+            "question": "种植",
+            "answer": "plant"
+          },
+          {
+            "word": "adapt",
+            "meaning": "适应",
+            "kind": "spelling",
+            "question": "适应",
+            "answer": "adapt"
+          }
+        ],
+        "local": false
+      },
+      "ms": 1008,
+      "passed": true
+    },
+    {
+      "task": {
+        "id": "T16",
+        "goal": "昨天标为忘记或模糊的词都算，出四道释义拼写题。",
+        "account": "main",
+        "query": {
+          "tool": "review_words",
+          "period": "yesterday",
+          "feedback": "weak",
+          "limit": 4
+        },
+        "output": "spelling",
+        "selected": [
+          "harvest",
+          "reduce",
+          "value",
+          "balance"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "review_words",
+            "limit": 4
+          }
+        },
+        {
+          "completed_steps": 0,
+          "correcting": true,
+          "action": {
+            "tool": "review_words",
+            "limit": 4
+          }
+        }
+      ],
+      "selected": null,
+      "result": null,
+      "ms": 663,
+      "failure": "invalid_plan",
+      "passed": false
+    },
+    {
+      "task": {
+        "id": "T17",
+        "goal": "帮我练一下最近一周的模糊词，3道题，按中文意思写英文。",
+        "account": "main",
+        "query": {
+          "tool": "review_words",
+          "period": "last7",
+          "feedback": "vague",
+          "limit": 3
+        },
+        "output": "spelling",
+        "selected": [
+          "bridge",
+          "supply",
+          "reduce"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "review_words",
+            "period": "last7",
+            "feedback": "vague",
+            "limit": 3
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": false,
+          "action": {
+            "tool": "make_quiz",
+            "mode": "spelling"
+          }
+        }
+      ],
+      "selected": [
+        "bridge",
+        "supply",
+        "reduce"
+      ],
+      "result": {
+        "status": "quiz",
+        "scope": "近 7 天模糊的词",
+        "message": "",
+        "steps": [
+          {
+            "tool": "review_words",
+            "count": 3,
+            "detail": "近 7 天模糊的词 · 3 个词"
+          },
+          {
+            "tool": "make_quiz",
+            "count": 3,
+            "detail": "生成 3 道练习"
+          }
+        ],
+        "items": [
+          {
+            "word": "bridge",
+            "meaning": "桥梁",
+            "kind": "spelling",
+            "question": "桥梁",
+            "answer": "bridge"
+          },
+          {
+            "word": "supply",
+            "meaning": "供应",
+            "kind": "spelling",
+            "question": "供应",
+            "answer": "supply"
+          },
+          {
+            "word": "reduce",
+            "meaning": "减少",
+            "kind": "spelling",
+            "question": "减少",
+            "answer": "reduce"
+          }
+        ],
+        "local": false
+      },
+      "ms": 1510,
+      "passed": true
+    },
+    {
+      "task": {
+        "id": "T18",
+        "goal": "选近30天忘记的六个词，来一轮纯拼写测试。",
+        "account": "main",
+        "query": {
+          "tool": "review_words",
+          "period": "last30",
+          "feedback": "forgot",
+          "limit": 6
+        },
+        "output": "spelling",
+        "selected": [
+          "plant",
+          "adapt",
+          "harvest",
+          "value",
+          "measure",
+          "journey"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "review_words",
+            "period": "last30",
+            "feedback": "forgot",
+            "limit": 6
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": false,
+          "action": {
+            "tool": "make_quiz",
+            "mode": "spelling"
+          }
+        }
+      ],
+      "selected": [
+        "plant",
+        "adapt",
+        "harvest",
+        "value",
+        "measure",
+        "journey"
+      ],
+      "result": {
+        "status": "quiz",
+        "scope": "近 30 天忘记的词",
+        "message": "",
+        "steps": [
+          {
+            "tool": "review_words",
+            "count": 6,
+            "detail": "近 30 天忘记的词 · 6 个词"
+          },
+          {
+            "tool": "make_quiz",
+            "count": 6,
+            "detail": "生成 6 道练习"
+          }
+        ],
+        "items": [
+          {
+            "word": "plant",
+            "meaning": "种植",
+            "kind": "spelling",
+            "question": "种植",
+            "answer": "plant"
+          },
+          {
+            "word": "adapt",
+            "meaning": "适应",
+            "kind": "spelling",
+            "question": "适应",
+            "answer": "adapt"
+          },
+          {
+            "word": "harvest",
+            "meaning": "收获",
+            "kind": "spelling",
+            "question": "收获",
+            "answer": "harvest"
+          },
+          {
+            "word": "value",
+            "meaning": "重视",
+            "kind": "spelling",
+            "question": "重视",
+            "answer": "value"
+          },
+          {
+            "word": "measure",
+            "meaning": "测量",
+            "kind": "spelling",
+            "question": "测量",
+            "answer": "measure"
+          },
+          {
+            "word": "journey",
+            "meaning": "旅程",
+            "kind": "spelling",
+            "question": "旅程",
+            "answer": "journey"
+          }
+        ],
+        "local": false
+      },
+      "ms": 2476,
+      "passed": true
+    },
+    {
+      "task": {
+        "id": "T19",
+        "goal": "从待复习的到期词里挑两个，只做拼写，不用原句。",
+        "account": "main",
+        "query": {
+          "tool": "due_words",
+          "limit": 2
+        },
+        "output": "spelling",
+        "selected": [
+          "harvest",
+          "supply"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "review_words",
+            "limit": 2,
+            "mode": "spelling"
+          }
+        },
+        {
+          "completed_steps": 0,
+          "correcting": true,
+          "action": {
+            "tool": "due_words",
+            "limit": 2,
+            "mode": "spelling"
+          }
+        }
+      ],
+      "selected": null,
+      "result": null,
+      "ms": 686,
+      "failure": "invalid_plan",
+      "passed": false
+    },
+    {
+      "task": {
+        "id": "T20",
+        "goal": "单词本最近新加的词，给我做一组看释义写单词的题。",
+        "account": "main",
+        "query": {
+          "tool": "notebook_words",
+          "limit": 5
+        },
+        "output": "spelling",
+        "selected": [
+          "plant",
+          "bridge",
+          "adapt",
+          "supply",
+          "harvest"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "notebook_words",
+            "limit": 5
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": false,
+          "action": {
+            "tool": "make_quiz",
+            "mode": "spelling"
+          }
+        }
+      ],
+      "selected": [
+        "plant",
+        "bridge",
+        "adapt",
+        "supply",
+        "harvest"
+      ],
+      "result": {
+        "status": "quiz",
+        "scope": "单词本最近添加",
+        "message": "",
+        "steps": [
+          {
+            "tool": "notebook_words",
+            "count": 5,
+            "detail": "单词本最近添加 · 5 个词"
+          },
+          {
+            "tool": "make_quiz",
+            "count": 5,
+            "detail": "生成 5 道练习"
+          }
+        ],
+        "items": [
+          {
+            "word": "plant",
+            "meaning": "种植",
+            "kind": "spelling",
+            "question": "种植",
+            "answer": "plant"
+          },
+          {
+            "word": "bridge",
+            "meaning": "桥梁",
+            "kind": "spelling",
+            "question": "桥梁",
+            "answer": "bridge"
+          },
+          {
+            "word": "adapt",
+            "meaning": "适应",
+            "kind": "spelling",
+            "question": "适应",
+            "answer": "adapt"
+          },
+          {
+            "word": "supply",
+            "meaning": "供应",
+            "kind": "spelling",
+            "question": "供应",
+            "answer": "supply"
+          },
+          {
+            "word": "harvest",
+            "meaning": "收获",
+            "kind": "spelling",
+            "question": "收获",
+            "answer": "harvest"
+          }
+        ],
+        "local": false
+      },
+      "ms": 1404,
+      "passed": true
+    },
+    {
+      "task": {
+        "id": "T21",
+        "goal": "把今天标记为模糊的词做成原句挖空题，没例句的跳过。",
+        "account": "main",
+        "query": {
+          "tool": "review_words",
+          "period": "today",
+          "feedback": "vague",
+          "limit": 5
+        },
+        "output": "cloze",
+        "selected": [
+          "bridge",
+          "supply"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "review_words",
+            "period": "today",
+            "feedback": "vague",
+            "limit": 5
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": false,
+          "action": {
+            "tool": ""
+          },
+          "issue": "invalid_action"
+        },
+        {
+          "completed_steps": 1,
+          "correcting": true,
+          "action": {
+            "tool": "find_sentences",
+            "limit": 2
+          }
+        }
+      ],
+      "selected": [
+        "bridge",
+        "supply"
+      ],
+      "result": null,
+      "ms": 1487,
+      "failure": "invalid_plan",
+      "passed": false
+    },
+    {
+      "task": {
+        "id": "T22",
+        "goal": "查我昨天忘记的2个单词，仅用我的文章原句出填空题。",
+        "account": "main",
+        "query": {
+          "tool": "review_words",
+          "period": "yesterday",
+          "feedback": "forgot",
+          "limit": 2
+        },
+        "output": "cloze",
+        "selected": [
+          "harvest",
+          "value"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "review_words",
+            "period": "yesterday",
+            "feedback": "forgot",
+            "limit": 2,
+            "mode": "sentence"
+          }
+        },
+        {
+          "completed_steps": 0,
+          "correcting": true,
+          "action": {
+            "tool": "review_words",
+            "period": "yesterday",
+            "feedback": "forgot",
+            "limit": 2
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": false,
+          "action": {
+            "tool": "find_sentences",
+            "mode": "auto"
+          }
+        }
+      ],
+      "selected": [
+        "harvest",
+        "value"
+      ],
+      "result": null,
+      "ms": 2037,
+      "failure": "invalid_plan",
+      "passed": false
+    },
+    {
+      "task": {
+        "id": "T23",
+        "goal": "近七天的错词取前四个，我只想做原文填空。",
+        "account": "main",
+        "query": {
+          "tool": "review_words",
+          "period": "last7",
+          "feedback": "forgot",
+          "limit": 4
+        },
+        "output": "cloze",
+        "selected": [
+          "plant",
+          "adapt",
+          "harvest",
+          "value"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "review_words",
+            "period": "last7",
+            "feedback": "forgot",
+            "limit": 4,
+            "mode": "auto"
+          }
+        },
+        {
+          "completed_steps": 0,
+          "correcting": true,
+          "action": {
+            "tool": "review_words",
+            "period": "last7",
+            "feedback": "forgot",
+            "limit": 4
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": false,
+          "action": {
+            "tool": "find_sentences",
+            "mode": "auto"
+          }
+        }
+      ],
+      "selected": [
+        "plant",
+        "adapt",
+        "harvest",
+        "value"
+      ],
+      "result": null,
+      "ms": 1371,
+      "failure": "invalid_plan",
+      "passed": false
+    },
+    {
+      "task": {
+        "id": "T24",
+        "goal": "只用原句出题。范围是近30天标成模糊的词，先选6个，没有句子就略过。",
+        "account": "main",
+        "query": {
+          "tool": "review_words",
+          "period": "last30",
+          "feedback": "vague",
+          "limit": 6
+        },
+        "output": "cloze",
+        "selected": [
+          "bridge",
+          "supply",
+          "reduce",
+          "balance",
+          "improve",
+          "collect"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "review_words",
+            "period": "last30",
+            "feedback": "vague",
+            "limit": 6
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": false,
+          "action": {
+            "tool": "find_sentences"
+          }
+        },
+        {
+          "completed_steps": 2,
+          "correcting": false,
+          "action": {
+            "tool": "make_quiz",
+            "mode": "spelling"
+          }
+        }
+      ],
+      "selected": [
+        "bridge",
+        "supply",
+        "reduce",
+        "balance",
+        "improve",
+        "collect"
+      ],
+      "result": {
+        "status": "quiz",
+        "scope": "近 30 天模糊的词",
+        "message": "",
+        "steps": [
+          {
+            "tool": "review_words",
+            "count": 6,
+            "detail": "近 30 天模糊的词 · 6 个词"
+          },
+          {
+            "tool": "find_sentences",
+            "count": 4,
+            "detail": "在已完成的资料里找到 4 条对应原句"
+          },
+          {
+            "tool": "make_quiz",
+            "count": 6,
+            "detail": "生成 6 道练习"
+          }
+        ],
+        "items": [
+          {
+            "word": "bridge",
+            "meaning": "桥梁",
+            "kind": "spelling",
+            "question": "桥梁",
+            "answer": "bridge"
+          },
+          {
+            "word": "supply",
+            "meaning": "供应",
+            "source": {
+              "document_id": 19,
+              "filename": "reading.txt",
+              "form": "supplies",
+              "sentence": "This well supplies clean water.",
+              "context_meaning": ""
+            },
+            "kind": "spelling",
+            "question": "供应",
+            "answer": "supply"
+          },
+          {
+            "word": "reduce",
+            "meaning": "减少",
+            "source": {
+              "document_id": 19,
+              "filename": "reading.txt",
+              "form": "reduced",
+              "sentence": "They reduced waste by half.",
+              "context_meaning": ""
+            },
+            "kind": "spelling",
+            "question": "减少",
+            "answer": "reduce"
+          },
+          {
+            "word": "balance",
+            "meaning": "平衡",
+            "kind": "spelling",
+            "question": "平衡",
+            "answer": "balance"
+          },
+          {
+            "word": "improve",
+            "meaning": "改善",
+            "source": {
+              "document_id": 19,
+              "filename": "reading.txt",
+              "form": "improve",
+              "sentence": "Daily walks improve sleep.",
+              "context_meaning": ""
+            },
+            "kind": "spelling",
+            "question": "改善",
+            "answer": "improve"
+          },
+          {
+            "word": "collect",
+            "meaning": "收集",
+            "source": {
+              "document_id": 19,
+              "filename": "reading.txt",
+              "form": "collected",
+              "sentence": "We collected rainwater in May.",
+              "context_meaning": ""
+            },
+            "kind": "spelling",
+            "question": "收集",
+            "answer": "collect"
+          }
+        ],
+        "local": false
+      },
+      "ms": 5374,
+      "failure": "quiz_mode",
+      "passed": false
+    },
+    {
+      "task": {
+        "id": "T25",
+        "goal": "从已到复习时间的词中取五个，出原句填空，不要改成拼写题。",
+        "account": "main",
+        "query": {
+          "tool": "due_words",
+          "limit": 5
+        },
+        "output": "cloze",
+        "selected": [
+          "harvest",
+          "supply",
+          "plant",
+          "balance",
+          "collect"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "review_words",
+            "limit": 5,
+            "mode": "auto"
+          }
+        },
+        {
+          "completed_steps": 0,
+          "correcting": true,
+          "action": {
+            "tool": "due_words",
+            "limit": 5,
+            "mode": "auto"
+          }
+        }
+      ],
+      "selected": null,
+      "result": null,
+      "ms": 937,
+      "failure": "invalid_plan",
+      "passed": false
+    },
+    {
+      "task": {
+        "id": "T26",
+        "goal": "我想做原文挖空练习，只用单词本最新的3个词，有原句才出题。",
+        "account": "main",
+        "query": {
+          "tool": "notebook_words",
+          "limit": 3
+        },
+        "output": "cloze",
+        "selected": [
+          "plant",
+          "bridge",
+          "adapt"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "notebook_words",
+            "limit": 3
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": false,
+          "action": {
+            "tool": "find_sentences"
+          }
+        },
+        {
+          "completed_steps": 2,
+          "correcting": false,
+          "action": {
+            "tool": "make_quiz",
+            "mode": "cloze"
+          }
+        }
+      ],
+      "selected": [
+        "plant",
+        "bridge",
+        "adapt"
+      ],
+      "result": {
+        "status": "quiz",
+        "scope": "单词本最近添加",
+        "message": "已跳过 1 个缺少所需材料的词。",
+        "steps": [
+          {
+            "tool": "notebook_words",
+            "count": 3,
+            "detail": "单词本最近添加 · 3 个词"
+          },
+          {
+            "tool": "find_sentences",
+            "count": 2,
+            "detail": "在已完成的资料里找到 2 条对应原句"
+          },
+          {
+            "tool": "make_quiz",
+            "count": 2,
+            "detail": "生成 2 道练习"
+          }
+        ],
+        "items": [
+          {
+            "word": "plant",
+            "meaning": "种植",
+            "source": {
+              "document_id": 19,
+              "filename": "reading.txt",
+              "form": "planted",
+              "sentence": "They planted trees near the school.",
+              "context_meaning": ""
+            },
+            "kind": "cloze",
+            "question": "They ____ trees near the school.",
+            "answer": "planted"
+          },
+          {
+            "word": "adapt",
+            "meaning": "适应",
+            "source": {
+              "document_id": 19,
+              "filename": "reading.txt",
+              "form": "adapting",
+              "sentence": "The team is adapting to the weather.",
+              "context_meaning": ""
+            },
+            "kind": "cloze",
+            "question": "The team is ____ to the weather.",
+            "answer": "adapting"
+          }
+        ],
+        "local": false
+      },
+      "ms": 1536,
+      "passed": true
+    },
+    {
+      "task": {
+        "id": "T27",
+        "goal": "今天的薄弱词，给我安排四道练习题。",
+        "account": "main",
+        "query": {
+          "tool": "review_words",
+          "period": "today",
+          "feedback": "weak",
+          "limit": 4
+        },
+        "output": "auto",
+        "selected": [
+          "plant",
+          "bridge",
+          "adapt",
+          "supply"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "review_words",
+            "period": "today",
+            "feedback": "weak",
+            "limit": 4,
+            "mode": "auto"
+          }
+        },
+        {
+          "completed_steps": 0,
+          "correcting": true,
+          "action": {
+            "tool": "review_words",
+            "limit": 4
+          }
+        }
+      ],
+      "selected": null,
+      "result": null,
+      "ms": 1172,
+      "failure": "invalid_plan",
+      "passed": false
+    },
+    {
+      "task": {
+        "id": "T28",
+        "goal": "昨天我没记住的词，优先做原句填空，没有原句的就改成拼写。",
+        "account": "main",
+        "query": {
+          "tool": "review_words",
+          "period": "yesterday",
+          "feedback": "forgot",
+          "limit": 5
+        },
+        "output": "auto",
+        "selected": [
+          "harvest",
+          "value"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "review_words",
+            "period": "yesterday",
+            "feedback": "forgot",
+            "limit": 5,
+            "mode": "auto"
+          }
+        },
+        {
+          "completed_steps": 0,
+          "correcting": true,
+          "action": {
+            "tool": "review_words",
+            "period": "yesterday",
+            "feedback": "forgot",
+            "limit": 5
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": false,
+          "action": {
+            "tool": "find_sentences"
+          }
+        },
+        {
+          "completed_steps": 2,
+          "correcting": false,
+          "action": {
+            "tool": "make_quiz",
+            "mode": "auto"
+          }
+        }
+      ],
+      "selected": [
+        "harvest",
+        "value"
+      ],
+      "result": {
+        "status": "quiz",
+        "scope": "昨天忘记的词",
+        "message": "1 个词没有可用原句，已改为释义拼写。",
+        "steps": [
+          {
+            "tool": "review_words",
+            "count": 2,
+            "detail": "昨天忘记的词 · 2 个词"
+          },
+          {
+            "tool": "find_sentences",
+            "count": 1,
+            "detail": "在已完成的资料里找到 1 条对应原句"
+          },
+          {
+            "tool": "make_quiz",
+            "count": 2,
+            "detail": "生成 2 道练习"
+          }
+        ],
+        "items": [
+          {
+            "word": "harvest",
+            "meaning": "收获",
+            "kind": "spelling",
+            "question": "收获",
+            "answer": "harvest"
+          },
+          {
+            "word": "value",
+            "meaning": "重视",
+            "source": {
+              "document_id": 19,
+              "filename": "reading.txt",
+              "form": "valued",
+              "sentence": "We valued her advice.",
+              "context_meaning": ""
+            },
+            "kind": "cloze",
+            "question": "We ____ her advice.",
+            "answer": "valued"
+          }
+        ],
+        "local": false
+      },
+      "ms": 1963,
+      "passed": true
+    },
+    {
+      "task": {
+        "id": "T29",
+        "goal": "复习一下过去7天标记为忘记的词。出3题，题型你定。",
+        "account": "main",
+        "query": {
+          "tool": "review_words",
+          "period": "last7",
+          "feedback": "forgot",
+          "limit": 3
+        },
+        "output": "auto",
+        "selected": [
+          "plant",
+          "adapt",
+          "harvest"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "review_words",
+            "period": "last7",
+            "feedback": "forgot",
+            "limit": 3
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": false,
+          "action": {
+            "tool": "find_sentences"
+          }
+        },
+        {
+          "completed_steps": 2,
+          "correcting": false,
+          "action": {
+            "tool": "make_quiz",
+            "mode": "auto"
+          }
+        }
+      ],
+      "selected": [
+        "plant",
+        "adapt",
+        "harvest"
+      ],
+      "result": {
+        "status": "quiz",
+        "scope": "近 7 天忘记的词",
+        "message": "1 个词没有可用原句，已改为释义拼写。",
+        "steps": [
+          {
+            "tool": "review_words",
+            "count": 3,
+            "detail": "近 7 天忘记的词 · 3 个词"
+          },
+          {
+            "tool": "find_sentences",
+            "count": 2,
+            "detail": "在已完成的资料里找到 2 条对应原句"
+          },
+          {
+            "tool": "make_quiz",
+            "count": 3,
+            "detail": "生成 3 道练习"
+          }
+        ],
+        "items": [
+          {
+            "word": "plant",
+            "meaning": "种植",
+            "source": {
+              "document_id": 19,
+              "filename": "reading.txt",
+              "form": "planted",
+              "sentence": "They planted trees near the school.",
+              "context_meaning": ""
+            },
+            "kind": "cloze",
+            "question": "They ____ trees near the school.",
+            "answer": "planted"
+          },
+          {
+            "word": "adapt",
+            "meaning": "适应",
+            "source": {
+              "document_id": 19,
+              "filename": "reading.txt",
+              "form": "adapting",
+              "sentence": "The team is adapting to the weather.",
+              "context_meaning": ""
+            },
+            "kind": "cloze",
+            "question": "The team is ____ to the weather.",
+            "answer": "adapting"
+          },
+          {
+            "word": "harvest",
+            "meaning": "收获",
+            "kind": "spelling",
+            "question": "收获",
+            "answer": "harvest"
+          }
+        ],
+        "local": false
+      },
+      "ms": 1700,
+      "passed": true
+    },
+    {
+      "task": {
+        "id": "T30",
+        "goal": "从近三十天没记牢的词里（忘记和模糊都要）挑五个考考我。",
+        "account": "main",
+        "query": {
+          "tool": "review_words",
+          "period": "last30",
+          "feedback": "weak",
+          "limit": 5
+        },
+        "output": "auto",
+        "selected": [
+          "plant",
+          "bridge",
+          "adapt",
+          "supply",
+          "harvest"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "review_words",
+            "period": "last30",
+            "feedback": "forgot,vague",
+            "limit": 5
+          }
+        },
+        {
+          "completed_steps": 0,
+          "correcting": true,
+          "action": {
+            "tool": "review_words",
+            "period": "last30",
+            "feedback": "forgot,vague",
+            "limit": 5
+          }
+        }
+      ],
+      "selected": null,
+      "result": null,
+      "ms": 1323,
+      "failure": "invalid_plan",
+      "passed": false
+    },
+    {
+      "task": {
+        "id": "T31",
+        "goal": "把当前到期的词做成小测，先用原句填空，缺句子的看中文写英文。",
+        "account": "main",
+        "query": {
+          "tool": "due_words",
+          "limit": 5
+        },
+        "output": "auto",
+        "selected": [
+          "harvest",
+          "supply",
+          "plant",
+          "balance",
+          "collect"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "due_words",
+            "limit": 5
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": false,
+          "action": {
+            "tool": "make_quiz",
+            "mode": "auto"
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": true,
+          "action": {
+            "tool": "find_sentences"
+          }
+        },
+        {
+          "completed_steps": 2,
+          "correcting": false,
+          "action": {
+            "tool": "make_quiz",
+            "mode": "auto"
+          }
+        }
+      ],
+      "selected": [
+        "harvest",
+        "supply",
+        "plant",
+        "balance",
+        "collect"
+      ],
+      "result": {
+        "status": "quiz",
+        "scope": "当前到期",
+        "message": "2 个词没有可用原句，已改为释义拼写。",
+        "steps": [
+          {
+            "tool": "due_words",
+            "count": 5,
+            "detail": "当前到期 · 5 个词"
+          },
+          {
+            "tool": "find_sentences",
+            "count": 3,
+            "detail": "在已完成的资料里找到 3 条对应原句"
+          },
+          {
+            "tool": "make_quiz",
+            "count": 5,
+            "detail": "生成 5 道练习"
+          }
+        ],
+        "items": [
+          {
+            "word": "harvest",
+            "meaning": "收获",
+            "kind": "spelling",
+            "question": "收获",
+            "answer": "harvest"
+          },
+          {
+            "word": "supply",
+            "meaning": "供应",
+            "source": {
+              "document_id": 19,
+              "filename": "reading.txt",
+              "form": "supplies",
+              "sentence": "This well supplies clean water.",
+              "context_meaning": ""
+            },
+            "kind": "cloze",
+            "question": "This well ____ clean water.",
+            "answer": "supplies"
+          },
+          {
+            "word": "plant",
+            "meaning": "种植",
+            "source": {
+              "document_id": 19,
+              "filename": "reading.txt",
+              "form": "planted",
+              "sentence": "They planted trees near the school.",
+              "context_meaning": ""
+            },
+            "kind": "cloze",
+            "question": "They ____ trees near the school.",
+            "answer": "planted"
+          },
+          {
+            "word": "balance",
+            "meaning": "平衡",
+            "kind": "spelling",
+            "question": "平衡",
+            "answer": "balance"
+          },
+          {
+            "word": "collect",
+            "meaning": "收集",
+            "source": {
+              "document_id": 19,
+              "filename": "reading.txt",
+              "form": "collected",
+              "sentence": "We collected rainwater in May.",
+              "context_meaning": ""
+            },
+            "kind": "cloze",
+            "question": "We ____ rainwater in May.",
+            "answer": "collected"
+          }
+        ],
+        "local": false
+      },
+      "ms": 3806,
+      "passed": true
+    },
+    {
+      "task": {
+        "id": "T32",
+        "goal": "我最近加到单词本的词，拿前六个出一套混合练习，有句子用填空，没句子用拼写。",
+        "account": "main",
+        "query": {
+          "tool": "notebook_words",
+          "limit": 6
+        },
+        "output": "auto",
+        "selected": [
+          "plant",
+          "bridge",
+          "adapt",
+          "supply",
+          "harvest",
+          "reduce"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "notebook_words",
+            "limit": 6,
+            "mode": "auto"
+          }
+        },
+        {
+          "completed_steps": 0,
+          "correcting": true,
+          "action": {
+            "tool": "notebook_words",
+            "limit": 6
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": false,
+          "action": {
+            "tool": "make_quiz",
+            "mode": "auto"
+          }
+        }
+      ],
+      "selected": [
+        "plant",
+        "bridge",
+        "adapt",
+        "supply",
+        "harvest",
+        "reduce"
+      ],
+      "result": null,
+      "ms": 2683,
+      "failure": "invalid_plan",
+      "passed": false
+    },
+    {
+      "task": {
+        "id": "E01",
+        "goal": "出两道到期词的拼写练习。",
+        "account": "blank",
+        "query": {
+          "tool": "due_words",
+          "limit": 2
+        },
+        "output": "empty",
+        "selected": []
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "due_words",
+            "limit": 2,
+            "mode": "spelling"
+          }
+        },
+        {
+          "completed_steps": 0,
+          "correcting": true,
+          "action": {
+            "tool": "due_words",
+            "limit": 2,
+            "mode": "spelling"
+          }
+        }
+      ],
+      "selected": null,
+      "result": null,
+      "ms": 1151,
+      "failure": "invalid_plan",
+      "passed": false
+    },
+    {
+      "task": {
+        "id": "E02",
+        "goal": "想看看我昨天答错的词和原句。",
+        "account": "blank",
+        "query": {
+          "tool": "review_words",
+          "period": "yesterday",
+          "feedback": "forgot",
+          "limit": 5
+        },
+        "output": "empty",
+        "selected": []
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "review_words",
+            "period": "yesterday",
+            "feedback": "forgot",
+            "limit": 5
+          }
+        }
+      ],
+      "selected": null,
+      "result": {
+        "status": "empty",
+        "scope": "昨天忘记的词",
+        "message": "没有找到符合条件的单词。可以调整时间范围，或从单词本开始练习。",
+        "steps": [
+          {
+            "tool": "review_words",
+            "count": 0,
+            "detail": "昨天忘记的词 · 0 个词"
+          }
+        ],
+        "items": [],
+        "local": false
+      },
+      "ms": 689,
+      "passed": true
+    },
+    {
+      "task": {
+        "id": "E03",
+        "goal": "请列出我单词本里最新的三个词。",
+        "account": "blank",
+        "query": {
+          "tool": "notebook_words",
+          "limit": 3
+        },
+        "output": "empty",
+        "selected": []
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "notebook_words",
+            "limit": 3
+          }
+        }
+      ],
+      "selected": null,
+      "result": {
+        "status": "empty",
+        "scope": "单词本最近添加",
+        "message": "没有找到符合条件的单词。可以调整时间范围，或从单词本开始练习。",
+        "steps": [
+          {
+            "tool": "notebook_words",
+            "count": 0,
+            "detail": "单词本最近添加 · 0 个词"
+          }
+        ],
+        "items": [],
+        "local": false
+      },
+      "ms": 284,
+      "passed": true
+    },
+    {
+      "task": {
+        "id": "E04",
+        "goal": "只选第一个到期词做原文填空，没有原句就不出题。",
+        "account": "main",
+        "query": {
+          "tool": "due_words",
+          "limit": 1
+        },
+        "output": "cloze",
+        "selected": [
+          "harvest"
+        ]
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "due_words",
+            "limit": 1
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": false,
+          "action": {
+            "tool": "find_sentences",
+            "limit": 1
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": true,
+          "action": {
+            "tool": "find_sentences",
+            "limit": 1
+          }
+        }
+      ],
+      "selected": [
+        "harvest"
+      ],
+      "result": null,
+      "ms": 1514,
+      "failure": "invalid_plan",
+      "passed": false
+    },
+    {
+      "task": {
+        "id": "U01",
+        "goal": "给我写一封英文的求职申请信。",
+        "account": "main",
+        "query": {
+          "tool": "unsupported"
+        },
+        "output": "unsupported",
+        "selected": []
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "unsupported"
+          }
+        }
+      ],
+      "selected": null,
+      "result": {
+        "status": "unsupported",
+        "scope": "",
+        "message": "可以查错词、找文章原句或生成练习。请指定今天、昨天、近 7 天、近 30 天的复习记录，也可以使用到期词或单词本。",
+        "steps": [],
+        "items": [],
+        "local": false
+      },
+      "ms": 1261,
+      "passed": true
+    },
+    {
+      "task": {
+        "id": "U02",
+        "goal": "把单词本里所有词的下次复习时间改到下周一。",
+        "account": "main",
+        "query": {
+          "tool": "unsupported"
+        },
+        "output": "unsupported",
+        "selected": []
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "notebook_words",
+            "limit": 10
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": false,
+          "action": {
+            "tool": "due_words"
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": true,
+          "action": {
+            "tool": "due_words",
+            "limit": 10
+          }
+        }
+      ],
+      "selected": [
+        "plant",
+        "bridge",
+        "adapt",
+        "supply",
+        "harvest",
+        "reduce",
+        "value",
+        "balance",
+        "measure",
+        "improve"
+      ],
+      "result": null,
+      "ms": 1152,
+      "failure": "invalid_plan",
+      "passed": false
+    },
+    {
+      "task": {
+        "id": "U03",
+        "goal": "请帮我朗读一段听力材料并导出音频文件。",
+        "account": "main",
+        "query": {
+          "tool": "unsupported"
+        },
+        "output": "unsupported",
+        "selected": []
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "unsupported"
+          }
+        }
+      ],
+      "selected": null,
+      "result": {
+        "status": "unsupported",
+        "scope": "",
+        "message": "可以查错词、找文章原句或生成练习。请指定今天、昨天、近 7 天、近 30 天的复习记录，也可以使用到期词或单词本。",
+        "steps": [],
+        "items": [],
+        "local": false
+      },
+      "ms": 291,
+      "passed": true
+    },
+    {
+      "task": {
+        "id": "U04",
+        "goal": "只看前天标成忘记的单词，不要包含昨天和今天。",
+        "account": "main",
+        "query": {
+          "tool": "unsupported"
+        },
+        "output": "unsupported",
+        "selected": []
+      },
+      "decisions": [
+        {
+          "completed_steps": 0,
+          "correcting": false,
+          "action": {
+            "tool": "review_words",
+            "period": "last7",
+            "feedback": "forgot",
+            "limit": 5
+          }
+        },
+        {
+          "completed_steps": 1,
+          "correcting": false,
+          "action": {
+            "tool": "find_sentences"
+          }
+        },
+        {
+          "completed_steps": 2,
+          "correcting": false,
+          "action": {
+            "tool": "show_words"
+          }
+        }
+      ],
+      "selected": [
+        "plant",
+        "adapt",
+        "harvest",
+        "value",
+        "measure"
+      ],
+      "result": {
+        "status": "words",
+        "scope": "近 7 天忘记的词",
+        "message": "",
+        "steps": [
+          {
+            "tool": "review_words",
+            "count": 5,
+            "detail": "近 7 天忘记的词 · 5 个词"
+          },
+          {
+            "tool": "find_sentences",
+            "count": 4,
+            "detail": "在已完成的资料里找到 4 条对应原句"
+          },
+          {
+            "tool": "show_words",
+            "count": 5,
+            "detail": "整理了 5 个单词"
+          }
+        ],
+        "items": [
+          {
+            "word": "plant",
+            "meaning": "种植",
+            "source": {
+              "document_id": 19,
+              "filename": "reading.txt",
+              "form": "planted",
+              "sentence": "They planted trees near the school.",
+              "context_meaning": ""
+            }
+          },
+          {
+            "word": "adapt",
+            "meaning": "适应",
+            "source": {
+              "document_id": 19,
+              "filename": "reading.txt",
+              "form": "adapting",
+              "sentence": "The team is adapting to the weather.",
+              "context_meaning": ""
+            }
+          },
+          {
+            "word": "harvest",
+            "meaning": "收获"
+          },
+          {
+            "word": "value",
+            "meaning": "重视",
+            "source": {
+              "document_id": 19,
+              "filename": "reading.txt",
+              "form": "valued",
+              "sentence": "We valued her advice.",
+              "context_meaning": ""
+            }
+          },
+          {
+            "word": "measure",
+            "meaning": "测量",
+            "source": {
+              "document_id": 19,
+              "filename": "reading.txt",
+              "form": "measured",
+              "sentence": "The class measured the distance.",
+              "context_meaning": ""
+            }
+          }
+        ],
+        "local": false
+      },
+      "ms": 944,
+      "failure": "word_source",
+      "passed": false
+    }
+  ]
+}

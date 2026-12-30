@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { api, type CandidateWord, type DocumentItem } from '../api'
+import { articleQuestion } from '../router'
 import WordAddTable from '../components/WordAddTable.vue'
 
 const docs = ref<DocumentItem[]>([])
@@ -111,9 +112,10 @@ function markAdded(ids: number[]) {
             <el-tag :type="statusTag(row.status).type">{{ statusTag(row.status).label }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="112" fixed="right">
+        <el-table-column label="操作" width="154" fixed="right">
           <template #default="{ row }">
             <el-button v-if="row.status === 'completed'" link type="primary" @click="showWords(row)">词汇</el-button>
+            <router-link v-if="row.status === 'completed'" class="ask" :to="articleQuestion(row.id)">提问</router-link>
             <el-button v-if="row.status === 'failed'" link type="warning" @click="retry(row)">重试</el-button>
             <el-button link type="danger" @click="remove(row)">删除</el-button>
           </template>
@@ -155,4 +157,12 @@ function markAdded(ids: number[]) {
 .table {
   margin-top: 16px;
 }
+.ask {
+  display: inline-block;
+  margin: 0 12px;
+  color: var(--el-color-primary);
+  text-decoration: none;
+  vertical-align: middle;
+}
+.ask:hover { text-decoration: underline; }
 </style>

@@ -56,6 +56,7 @@ func New(cfg *config.Config, jwt *auth.Manager, h Handlers) *gin.Engine {
 
 	ai := authorized.Group("/ai")
 	ai.POST("/chat", h.AI.Chat)
+	ai.POST("/agent", h.AI.Study)
 	aiWords := ai.Group("/words")
 	{
 		aiWords.POST("/:id/explain", h.AI.Explain)

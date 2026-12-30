@@ -1,6 +1,9 @@
 package handler
 
 import (
+	"net/http"
+	"time"
+
 	"github.com/gin-gonic/gin"
 
 	"wordflow/internal/apperr"
@@ -10,12 +13,29 @@ import (
 )
 
 type AIHandler struct {
-	ai  *service.AIService
-	rag *service.RAGService
+	ai    *service.AIService
+	rag   *service.RAGService
+	agent *service.StudyAgent
 }
 
-func NewAIHandler(ai *service.AIService, rag *service.RAGService) *AIHandler {
-	return &AIHandler{ai: ai, rag: rag}
+func NewAIHandler(ai *service.AIService, rag *service.RAGService, agent *service.StudyAgent) *AIHandler {
+	return &AIHandler{ai: ai, rag: rag, agent: agent}
+}
+
+// Study POST /api/v1/ai/agent。用户身份只从登录中间件获取。
+func (h *AIHandler) Study(c *gin.Context) {
+	var body service.StudyRequest
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 4096)
+	if err := c.ShouldBindJSON(&body); err != nil || len(body.Timezone) > 64 {
+		response.Fail(c, apperr.BadRequest("学习任务参数无效"))
+		return
+	}
+	result, err := h.agent.Run(c.Request.Context(), middleware.UserID(c), body, time.Now())
+	if err != nil {
+		response.Fail(c, err)
+		return
+	}
+	response.OK(c, result)
 }
 
 // Chat POST /api/v1/ai/chat  请求体 {"document_id": 12, "question": "..."}

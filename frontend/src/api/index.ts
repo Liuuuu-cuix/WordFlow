@@ -87,6 +87,30 @@ export interface RAGAnswer {
   sources: { chunk_id: number; content: string; score: number }[]
 }
 
+export type StudyPreset = 'yesterday' | 'recent' | 'due' | 'notebook'
+export interface StudyItem {
+  word: string
+  meaning: string
+  source?: { document_id: number; filename: string; form: string; sentence: string; context_meaning: string }
+  tip?: string
+}
+
+export interface StudyQuestion extends StudyItem {
+  kind: 'cloze' | 'spelling'
+  question: string
+  answer: string
+}
+
+export type StudyResult = {
+  local: boolean
+  scope: string
+  message: string
+  steps: { tool: string; count: number; detail: string }[]
+} & (
+  | { status: 'quiz'; items: StudyQuestion[] }
+  | { status: 'words' | 'empty' | 'unsupported'; items: StudyItem[] }
+)
+
 export interface ExplainResult {
   context_meaning: string
   part_of_speech: string
@@ -118,7 +142,8 @@ export const api = {
     http.post<unknown, AuthResult>('/auth/login', { username, password }),
   me: () => http.get<unknown, User>('/auth/me'),
 
-  documents: () => http.get<unknown, DocumentItem[]>('/documents'),
+  documents: (options?: { signal: AbortSignal; silent: boolean }) =>
+    http.get<unknown, DocumentItem[]>('/documents', options),
   documentStatus: (id: number) => http.get<unknown, DocumentStatus>(`/documents/${id}/status`),
   retryDocument: (id: number) => http.post<unknown, DocumentStatus>(`/documents/${id}/retry`),
   deleteDocument: (id: number) => http.delete<unknown, { deleted: boolean }>(`/documents/${id}`),
@@ -146,6 +171,10 @@ export const api = {
   examples: (id: number) => http.post<unknown, ExamplesResult>(`/ai/words/${id}/examples`),
   compare: (id: number) => http.post<unknown, CompareResult>(`/ai/words/${id}/compare`),
   mnemonic: (id: number) => http.post<unknown, MnemonicResult>(`/ai/words/${id}/mnemonic`),
-  chat: (document_id: number, question: string) =>
-    http.post<unknown, RAGAnswer>('/ai/chat', { document_id, question }),
+  chat: (document_id: number, question: string, signal: AbortSignal) =>
+    http.post<unknown, RAGAnswer>('/ai/chat', { document_id, question }, { signal, silent: true }),
+  study: (task: { goal: string } | { preset: StudyPreset }, signal: AbortSignal) =>
+    http.post<unknown, StudyResult>('/ai/agent', {
+      ...task, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    }, { signal, timeout: 50000, silent: true }),
 }
