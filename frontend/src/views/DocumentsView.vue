@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import {
-  ElDialog, ElMessage, ElPopconfirm, ElTable, ElTableColumn, ElTag, ElTooltip, ElUpload, vLoading,
+  ElDialog, ElInput, ElMessage, ElPopconfirm, ElTable, ElTableColumn, ElTag, ElTooltip, ElUpload, vLoading,
 } from 'element-plus'
 import { Refresh } from '@element-plus/icons-vue'
 import { api, type CandidateWord, type DocumentItem } from '../api'
@@ -10,6 +10,15 @@ import WordAddTable from '../components/WordAddTable.vue'
 import ArtIcon from '../components/ArtIcon.vue'
 
 const docs = ref<DocumentItem[]>([])
+const keyword = ref('')
+const uploaded = ref('')
+const selected = ref<number[]>([])
+const filtered = computed(() => docs.value.filter(d =>
+  d.filename.toLowerCase().includes(keyword.value.trim().toLowerCase()) &&
+  (!uploaded.value || d.created_at.slice(0,10) === uploaded.value)))
+function selectRows(rows: DocumentItem[]) {
+  selected.value = rows.map(d => d.id)
+}
 const loading = ref(false)
 const failed = ref(false)
 const uploading = ref(false)
@@ -111,22 +120,31 @@ function markAdded(ids: number[]) {
 
     <section class="panel library">
       <div class="section-heading">
-        <h2>文章列表 <span class="count">{{ docs.length }}</span></h2>
+        <h2>上传历史 <span class="count">{{ filtered.length }} / {{ docs.length }}</span></h2>
         <small v-if="docs.some(doc => ['pending', 'processing'].includes(doc.status))">有文章正在处理，点击「刷新状态」查看进度</small>
+      </div>
+      <div v-if="docs.length" class="filters">
+        <el-input v-model="keyword" placeholder="搜索文件名" clearable aria-label="搜索文件名" />
+        <label>上传日期 <input v-model="uploaded" type="date" aria-label="上传日期" /></label>
+        <el-button v-if="uploaded || keyword" link @click="keyword='';uploaded=''">清除筛选</el-button>
+        <router-link class="icon-link" :to="{path:'/reading',query:{mode:'compare',docs:selected.length ? selected.join(',') : undefined}}">
+          {{ selected.length ? '对比所选 ' + selected.length + ' 份' : '全部资料对读' }} →
+        </router-link>
       </div>
       <div v-if="failed" class="blank-state" role="alert">
         <ArtIcon name="folder" />
         <h3>暂时无法加载资料</h3>
         <el-button @click="load">重新加载</el-button>
       </div>
-      <el-table v-else :data="docs" v-loading="loading" row-key="id">
+      <el-table v-else :data="filtered" v-loading="loading" row-key="id" @selection-change="selectRows">
         <template #empty>
           <div v-if="!loading" class="blank-state">
-            <ArtIcon name="folder" /><h3>还没有文章</h3>
-            <p>上传一篇英文文章，就能从原句中挑选生词。</p>
+            <ArtIcon name="folder" /><h3>{{ docs.length ? '没有匹配的文章' : '还没有文章' }}</h3>
+            <p v-if="!docs.length">上传一篇英文文章，就能从原句中挑选生词。</p>
           </div>
         </template>
-        <el-table-column label="文件名" min-width="230">
+        <el-table-column type="selection" width="44" :selectable="(row:DocumentItem) => row.status === 'completed'" />
+        <el-table-column label="文件名" min-width="170">
           <template #default="{ row }">
             <div class="filename">
               <span class="format" :class="{ pdf: row.file_type.toLowerCase() === 'pdf' }">{{ row.file_type.toUpperCase() }}</span>
@@ -147,12 +165,13 @@ function markAdded(ids: number[]) {
           </template>
         </el-table-column>
         <!-- @vue-generic {DocumentItem} -->
-        <el-table-column label="操作" width="194" align="right">
+        <el-table-column label="操作" width="248" align="right">
           <template #default="{ row }">
             <div class="operations">
               <template v-if="row.status === 'completed'">
                 <el-button link type="primary" :loading="busy === row.id" :disabled="!!busy" @click="act(row, 'words')">查看词汇</el-button>
                 <router-link :to="articleQuestion(row.id)">提问</router-link>
+                <router-link :to="{path:'/reading',query:{mode:'sentences',doc:row.id}}">长难句</router-link>
               </template>
               <el-button v-if="row.status === 'failed'" link type="primary" :disabled="!!busy" @click="act(row, 'retry')">重试</el-button>
               <el-popconfirm title="确定删除这篇资料？" confirm-button-text="删除" cancel-button-text="取消"
@@ -188,6 +207,10 @@ function markAdded(ids: number[]) {
 </template>
 
 <style scoped>
+.filters { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.filters .el-input { width: min(32%, 320px); }
+.filters input { border: 2px solid var(--line); padding: 6px 10px; border-radius: 10px; }
+.filters a { margin-left: auto; }
 .upload :deep(.el-upload-dragger) {
   display: flex;
   align-items: center;

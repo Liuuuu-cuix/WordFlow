@@ -18,14 +18,20 @@ type ragDocumentReader interface {
 	FindForUser(id, userID uint) (*model.Document, error)
 }
 
-// RAGService 基于用户上传的文档回答问题：先把问题向量化，再在用户自己的文档中检索相关片段，
-// 最后把片段交给 LLM 生成回答。检索范围始终带上用户过滤条件。
+// RAGService 对符合预算的短文按原序读取全文，长文在用户本人的指定文档中检索片段。
 type RAGService struct {
 	docs      ragDocumentReader
 	embedder  Embedder
 	store     VectorStore
 	assistant *ai.Assistant
 	minScore  float32
+	shortText func(ctx context.Context, uid, docID uint) ([]model.DocumentChunk, error)
+}
+
+// 短文按原序提供全文。超过预算或历史文档只有向量时走原有检索流程。
+func (s *RAGService) WithShortText(reader func(context.Context, uint, uint) ([]model.DocumentChunk, error)) *RAGService {
+	s.shortText = reader
+	return s
 }
 
 func NewRAGService(docs ragDocumentReader, embedder Embedder, store VectorStore, assistant *ai.Assistant, minScore float32) *RAGService {
@@ -39,8 +45,9 @@ type RAGSource struct {
 }
 
 type RAGAnswer struct {
-	Answer  string      `json:"answer"`
-	Sources []RAGSource `json:"sources"`
+	FullText bool        `json:"full_text"`
+	Answer   string      `json:"answer"`
+	Sources  []RAGSource `json:"sources"`
 }
 
 const maxRAGChunks = 5
@@ -61,6 +68,28 @@ func (s *RAGService) Chat(ctx context.Context, userID, documentID uint, question
 		return nil, apperr.Conflict("文档尚未处理完成，暂时无法问答")
 	}
 
+	if s.shortText != nil {
+		rows, err := s.shortText(ctx, userID, documentID)
+		if err != nil {
+			return nil, err
+		}
+		if len(rows) > 0 {
+			parts := make([]string, 0, len(rows))
+			sources := make([]RAGSource, 0, len(rows))
+			for i, row := range rows {
+				parts = append(parts, fmt.Sprintf("[%d] %s", i+1, row.Content))
+				sources = append(sources, RAGSource{ChunkID: row.ID, Content: row.Content})
+			}
+			answer, err := s.assistant.Chat(ctx, question, parts)
+			if err != nil {
+				return nil, apperr.New(502, "暂时无法分析文章，请稍后重试")
+			}
+			return &RAGAnswer{FullText: true, Answer: answer, Sources: sources}, nil
+		}
+	}
+	if s.store == nil {
+		return nil, apperr.New(503, "向量检索暂时不可用")
+	}
 	vector, err := s.embedder.Embed(ctx, question)
 	if err != nil {
 		return nil, fmt.Errorf("问题向量化失败: %w", err)

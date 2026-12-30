@@ -40,6 +40,7 @@ func NewExtractionStep(contexts *repository.ContextRepository, extractor WordExt
 
 func (s *ExtractionStep) Run(ctx context.Context, doc *model.Document, chunks []model.DocumentChunk) error {
 	var all []model.WordContext
+	seen := make(map[uint]bool)
 	for _, chunk := range chunks {
 		occurrences := s.bank.Scan(chunk.Content)
 		if len(occurrences) == 0 {
@@ -73,9 +74,10 @@ func (s *ExtractionStep) Run(ctx context.Context, doc *model.Document, chunks []
 			for _, w := range words {
 				o := byLemma[w.Word]
 				wordID, ok := s.bank.WordID(w.Word)
-				if !ok {
+				if !ok || seen[wordID] {
 					continue
 				}
+				seen[wordID] = true
 				all = append(all, model.WordContext{
 					UserID:         doc.UserID,
 					DocumentID:     doc.ID,

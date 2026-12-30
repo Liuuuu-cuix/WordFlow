@@ -51,7 +51,7 @@ func (r *DocumentRepository) FindForUser(id, userID uint) (*model.Document, erro
 // ListForUser 返回用户的全部文档，按上传时间倒序。
 func (r *DocumentRepository) ListForUser(userID uint) ([]model.Document, error) {
 	var docs []model.Document
-	err := r.db.Where("user_id = ?", userID).Order("created_at DESC").Limit(200).Find(&docs).Error
+	err := r.db.Where("user_id = ?", userID).Order("created_at DESC, id DESC").Find(&docs).Error
 	return docs, err
 }
 
@@ -95,6 +95,11 @@ func (r *DocumentRepository) DeleteForUser(id, userID uint) (*model.Document, er
 		}
 		if err := tx.Delete(&doc).Error; err != nil {
 			return err
+		}
+		for _, table := range []any{&model.ReadingAttempt{}, &model.WordOccurrence{}, &model.Sentence{}} {
+			if err := tx.Where("document_id = ? AND user_id = ?", doc.ID, userID).Delete(table).Error; err != nil {
+				return err
+			}
 		}
 		if err := tx.Where("document_id = ?", doc.ID).Delete(&model.DocumentTask{}).Error; err != nil {
 			return err

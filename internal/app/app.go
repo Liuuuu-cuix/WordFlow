@@ -14,6 +14,7 @@ import (
 	"wordflow/internal/auth"
 	"wordflow/internal/handler"
 	"wordflow/internal/qdrant"
+	"wordflow/internal/reading"
 	"wordflow/internal/repository"
 	"wordflow/internal/router"
 	"wordflow/internal/service"
@@ -85,7 +86,8 @@ func New(cfg *config.Config, db *gorm.DB, opts *Options) *App {
 	ragClient := ai.NewClient(aiBaseURL, cfg.AI.APIKey, cfg.AI.RAGModel, cfg.Embedding.Model, cfg.AI.Timeout)
 
 	// 文档解析完成后依次执行的步骤。
-	var steps []worker.Step
+	library := reading.New(db, bank, ragClient, client, vectorStore, cfg.AI.RAGMinScore)
+	steps := []worker.Step{library}
 	if bank.Len() == 0 {
 		slog.Warn("词库为空，不会提取词汇；请先运行 go run ./cmd/wordbank import")
 	} else {
@@ -112,7 +114,7 @@ func New(cfg *config.Config, db *gorm.DB, opts *Options) *App {
 		ai.NewAssistant(client),
 	)
 
-	ragService := service.NewRAGService(docRepo, client, vectorStore, ai.NewAssistant(ragClient), cfg.AI.RAGMinScore)
+	ragService := service.NewRAGService(docRepo, client, vectorStore, ai.NewAssistant(ragClient), cfg.AI.RAGMinScore).WithShortText(repository.NewChunkRepository(db).ShortText)
 	studyAgent := service.NewStudyAgent(repository.NewStudyRepository(db), client)
 
 	reviewService := service.NewReviewService(
@@ -130,6 +132,7 @@ func New(cfg *config.Config, db *gorm.DB, opts *Options) *App {
 			Document: handler.NewDocumentHandler(docService, cfg.Upload.MaxSizeMB<<20),
 			Word:     handler.NewWordHandler(wordService),
 			AI:       handler.NewAIHandler(aiService, ragService, studyAgent),
+			Reading:  &handler.ReadingHandler{Library: library},
 			Review:   handler.NewReviewHandler(reviewService),
 			Stats:    handler.NewStatisticsHandler(statsService),
 		}),

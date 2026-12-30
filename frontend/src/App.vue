@@ -12,6 +12,7 @@ const router = useRouter()
 const menus = [
   { path: '/', label: '学习首页', icon: 'home' },
   { path: '/documents', label: '我的资料', icon: 'folder' },
+  { path: '/reading', label: '对比阅读', icon: 'stack' },
   { path: '/words', label: '单词本', icon: 'book' },
   { path: '/review', label: '复习', icon: 'dumbbell' },
   { path: '/assistant', label: 'AI 助手', icon: 'bot' },

@@ -1,10 +1,11 @@
 {
   "name": "wordflow-frontend",
-  "version": "0.1.0",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test:reading": "node --test tests/reading.test.mjs",
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview"
   },

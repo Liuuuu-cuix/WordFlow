@@ -15,6 +15,7 @@ type Handlers struct {
 	Document *handler.DocumentHandler
 	Word     *handler.WordHandler
 	AI       *handler.AIHandler
+	Reading  *handler.ReadingHandler
 	Review   *handler.ReviewHandler
 	Stats    *handler.StatisticsHandler
 }
@@ -53,6 +54,8 @@ func New(cfg *config.Config, jwt *auth.Manager, h Handlers) *gin.Engine {
 		words.DELETE("/:id/learn", h.Word.Unlearn)
 	}
 	authorized.GET("/user/words", h.Word.Notebook)
+	authorized.POST("/reading/query", h.Reading.Query)
+	authorized.POST("/reading/submit", h.Reading.Submit)
 
 	ai := authorized.Group("/ai")
 	ai.POST("/chat", h.AI.Chat)

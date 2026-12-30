@@ -1,0 +1,171 @@
+{
+  "note": "人工设计的验收预期，非系统评测结果。文章为原创演示短文。句号划分句子，编号从 1 开始，词位以清洗后全文 UTF-8 字节计，左闭右开。",
+  "documents": [
+    {
+      "doc": "A",
+      "filename": "A_Cooling_Centers.txt",
+      "total_tokens": 44,
+      "address_count": 3,
+      "per_1000": 68.18
+    },
+    {
+      "doc": "B",
+      "filename": "B_Shade_at_Bus_Stops.txt",
+      "total_tokens": 42,
+      "address_count": 0,
+      "per_1000": 0.0
+    },
+    {
+      "doc": "C",
+      "filename": "C_Trees_First.txt",
+      "total_tokens": 40,
+      "address_count": 1,
+      "per_1000": 25.0
+    },
+    {
+      "doc": "D",
+      "filename": "D_Study_Hours.txt",
+      "total_tokens": 43,
+      "address_count": 1,
+      "per_1000": 23.26
+    }
+  ],
+  "occurrences": [
+    {
+      "ref": "A1",
+      "doc": "A",
+      "sentence_no": 1,
+      "form": "address",
+      "lemma": "address",
+      "sense": "处理、应对",
+      "sentence": "Although street trees can cool a neighborhood, a city that hopes to address extreme heat must also protect residents while the trees grow.",
+      "start_byte": 68,
+      "end_byte": 75
+    },
+    {
+      "ref": "A2",
+      "doc": "A",
+      "sentence_no": 2,
+      "form": "addresses",
+      "lemma": "address",
+      "sense": "处理、应对",
+      "sentence": "Opening public cooling centers addresses that immediate need.",
+      "start_byte": 170,
+      "end_byte": 179
+    },
+    {
+      "ref": "A3",
+      "doc": "A",
+      "sentence_no": 3,
+      "form": "address",
+      "lemma": "address",
+      "sense": "地址",
+      "sentence": "Residents can find the address of the nearest center on the city website.",
+      "start_byte": 224,
+      "end_byte": 231
+    },
+    {
+      "ref": "C2",
+      "doc": "C",
+      "sentence_no": 2,
+      "form": "address",
+      "lemma": "address",
+      "sense": "处理、应对",
+      "sentence": "The best way to address extreme heat is to spend the entire cooling budget on street trees.",
+      "start_byte": 80,
+      "end_byte": 87
+    },
+    {
+      "ref": "D2",
+      "doc": "D",
+      "sentence_no": 2,
+      "form": "addressed",
+      "lemma": "address",
+      "sense": "向……讲话",
+      "sentence": "The principal addressed parents in the school hall.",
+      "start_byte": 159,
+      "end_byte": 168
+    }
+  ],
+  "tasks": [
+    {
+      "query": "在全部文章中找 address 及其屈折变化，按篇统计并区分词义。",
+      "refs": [
+        "A1",
+        "A2",
+        "A3",
+        "C2",
+        "D2"
+      ],
+      "checks": [
+        "共 3 篇 5 次",
+        "严格匹配 address 为 2 篇 3 次",
+        "A 内部存在不同义项",
+        "不要把 tackle 计入 address 词频"
+      ]
+    },
+    {
+      "query": "找与 A1 的 address 意思接近、但没有用 address 及其变形的表达。",
+      "refs": [
+        "B2"
+      ],
+      "checks": [
+        "tackle the danger of extreme heat",
+        "不能当作相同词形"
+      ]
+    },
+    {
+      "query": "找一篇和 A 主旨接近的，再找一篇谈同一问题但预算取舍不同的。",
+      "refs": [
+        "A1",
+        "B2",
+        "B3",
+        "C2",
+        "C3"
+      ],
+      "checks": [
+        "B 相近，均主张长期植树与短期保护并举",
+        "C 同题但主张今年只投植树，推迟短期措施",
+        "D 不相关"
+      ]
+    },
+    {
+      "query": "从别的文章找出与 A1 句法结构最像的一句话。",
+      "refs": [
+        "D1"
+      ],
+      "checks": [
+        "Although 让步从句、主语后的 that 定语从句、must also 主句",
+        "不能因主题相同就选择 B 或 C"
+      ]
+    },
+    {
+      "query": "这四篇中哪篇给出了降温中心的具体门牌号？",
+      "refs": [],
+      "checks": [
+        "根据现有材料无法确定，A3 只说去哪里查询"
+      ]
+    },
+    {
+      "query": "只在 A 和 B 中查 address 及其变形。",
+      "refs": [
+        "A1",
+        "A2",
+        "A3"
+      ],
+      "checks": [
+        "1 篇 3 次，不能使用 C 或 D"
+      ]
+    },
+    {
+      "query": "移除 A 后，查剩余文章中的 address 及其变形。",
+      "refs": [
+        "C2",
+        "D2"
+      ],
+      "checks": [
+        "2 篇 2 次，无地址义，不得引用已移除文章"
+      ]
+    }
+  ]
+}

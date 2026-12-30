@@ -83,6 +83,7 @@ export interface DailyCount {
 }
 
 export interface RAGAnswer {
+  full_text?: boolean
   answer: string
   sources: { chunk_id: number; content: string; score: number }[]
 }

@@ -1,8 +1,10 @@
-# WordFlow · 英语四六级阅读 AI 背词助手
+# WordFlow V2.2 · 四六级英语阅读与复习助手
 
-WordFlow 帮你用读过的英文文章背四六级单词。上传 TXT 或文字版 PDF，结合原句挑选生词，系统会根据你的复习反馈安排下次复习。遇到难懂的段落，可以向 AI 助手提问，再对照回答下方的原文核实。
+把读过的英文文章变成个人阅读库。上传 TXT 或文字版 PDF，挑选生词加入单词本，按记忆情况安排复习。读到熟悉的词，还可以翻出它在其他文章里的原句，比较含义，再换一篇练习。
 
-[界面预览](#界面预览) · [快速开始](#快速开始) · [试读一篇短文](#试读一篇短文) · [AI 助手](#ai-助手) · [复习规则](#复习规则) · [系统设计](#系统设计) · [API 速查](#api-速查) · [常见问题](#常见问题) · [测试与构建](#测试与构建)
+**V2.2 新增长难句拆解、跨篇相似句式检索和 Agent 综合学习任务。** 在「对比阅读」里试试“找两篇文章中结构相近的让步从句，比较主句的主语和谓语”。点击结果中的文件名，可以回到原句和上下文。
+
+[快速开始](#快速开始) · [从旧版升级](#从旧版升级) · [对比阅读](#对比阅读) · [界面预览](#界面预览) · [试读一篇短文](#试读一篇短文) · [AI 助手](#ai-助手) · [复习规则](#复习规则) · [系统设计](#系统设计) · [API 速查](#api-速查) · [常见问题](#常见问题) · [测试与构建](#测试与构建)
 
 ## 界面预览
 
@@ -54,7 +56,7 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 | `DB_NAME`、`DB_USER` | 默认数据库为 `wordflow`，用户为 `root` |
 | `JWT_EXPIRE_HOURS` | 默认 72 小时 |
 | `AI_BASE_URL` | 模板使用 `https://api.siliconflow.cn/v1`，客户端拼接 `/chat/completions` 或 `/embeddings` |
-| `AI_MODEL`、`AI_RAG_MODEL` | 前者用于词汇提取、单词助手和词汇练习，后者用于文章问答 |
+| `AI_MODEL`、`AI_RAG_MODEL` | 前者用于词汇提取、单词助手和词汇练习，后者用于文章问答和对比阅读 |
 | `EMBEDDING_MODEL`、`EMBEDDING_DIMENSION` | 默认为 `BAAI/bge-m3` 和 `1024`，向量维度须与 Qdrant 集合一致 |
 | `RAG_MIN_SCORE` | 最低余弦相似度，默认 `0.7`，范围为 `[-1, 1]`。可用有答案和无答案的样本评估后调整，修改后重启后端 |
 | `QDRANT_HOST`、`QDRANT_COLLECTION` | 本地 Go 进程默认连接 `127.0.0.1`，Compose 后端连接 `qdrant`，默认集合为 `wordflow` |
@@ -102,6 +104,51 @@ npm --prefix frontend run dev
 
 **不上传文章也能先试用。** 在「单词本」搜索 `improve`，点击「加入」。进入「复习」，查看释义并选择「记住了」。首次记住后，下一次复习安排在一天后。回到「学习首页」即可查看记录。这几步无需调用模型。
 
+## 从旧版升级
+
+更新代码后保留原有 `.env` 和数据卷。在项目根目录重建 Compose 后端并启动前端。
+
+```powershell
+docker compose up -d --build backend
+npm --prefix frontend ci
+npm --prefix frontend run dev
+```
+
+后端启动时会自动迁移表结构。已完成的历史资料首次进入查询范围时，系统会利用保留的文本块补建句子和词频索引，无需重新上传，也不会为补建索引调用模型。资料较多时，第一次查询可能需要更长时间。详见[数据迁移与检索范围](docs/reading-v2.2.md#升级与数据)。
+
+## 对比阅读
+
+从「对比阅读」右上角点击 **管理资料**，分别上传[四篇示例短文](docs/examples/reading)中的 TXT 文件。等它们显示「已完成」，在上传历史里只勾选这四份，点击「对比所选 4 份」。切换下列任务时会保留选定范围。
+
+### 一个词在三篇文章里出现了五次
+
+在「词频与用法」搜索 `address`。默认合并常见词形变化，结果是 **3 份资料、5 次**。勾选「只看相同词形」再查一次，结果是 **2 份资料、3 次**。取消勾选后重新查询，点击「辨析本页用法」，再切换到「按词义看」。
+
+| 资料 | 包含词形变化的次数 | 可以从原文发现什么 |
+| --- | ---: | --- |
+| [A · 降温中心](docs/examples/reading/A_Cooling_Centers.txt) | 3 | `address extreme heat` 和 `addresses that immediate need` 都表示应对问题，`the address of the nearest center` 指地址 |
+| [B · 公交站遮阳](docs/examples/reading/B_Shade_at_Bus_Stops.txt) | 0 | `tackle the danger` 也表达应对的意思。可从 A 的第一句点「其他说法」查找，词频仍为 0 |
+| [C · 优先植树](docs/examples/reading/C_Trees_First.txt) | 1 | 同样写到 `address extreme heat`，但作者建议把今年的降温预算全部用于植树 |
+| [D · 学习时间](docs/examples/reading/D_Study_Hours.txt) | 1 | `addressed parents` 表示向家长讲话 |
+
+次数由系统按原文位置统计。上表的释义是[人工标注的核对示例](docs/examples/reading/expected.json)，实际模型措辞和检索结果可能不同。每页最多辨析 12 处，页面会分别显示已辨析数量和总次数。
+
+### 不同话题也能有相同句式
+
+打开「长难句」，选择 A，点击「浏览原句」，再点第一句的「相似句式」。先试着跳过主语后面的 `that` 从句，找出两句主干，再点「展开拆解与翻译」核对。
+
+> **A**　Although street trees can cool a neighborhood, **a city** that hopes to address extreme heat **must also protect residents** while the trees grow.
+>
+> **D**　Although longer study hours can help some students, **a school** that hopes to improve exam results **must also teach students** how to plan their work.
+
+两句都由 `Although` 引出让步从句，主句的核心分别是 `a city … must also protect` 和 `a school … must also teach`。要比较作者的主张，可切换到「文章对读」，选 A 为参照，问“哪些文章支持短期防护和长期植树并行？哪位作者对今年的预算有不同意见？”
+
+### 让 Agent 组织一次练习
+
+在「综合任务」输入“比较 address 在不同文章中的意思，再换一篇文章考我”。有复习记录后，还可以试试“找出近 7 天反复忘记的多义词，讲解后出 5 道题”。
+
+系统会在所选资料里找原句、辨析用法，从讲解文章以外的资料出题。素材不足时会提示实际题量。**换篇练习单独保存答题记录，不改变单词本复习时间。** 还可以从单词详情的「我在哪见过」和复习页的「换篇考我」直接进入。
+
 ## 试读一篇短文
 
 用仓库里的 [City Trees.txt](docs/examples/City%20Trees.txt) 试试原句填空。单词本会把文中的 `planted` 记作原形 `plant`，填空时则要写出文章里实际出现的词形。
@@ -111,7 +158,7 @@ npm --prefix frontend run dev
 1. **上传文章。** 在「我的资料」中将文件拖入上传区。点击「刷新状态」，等文章显示「已完成」。扫描版 PDF 需要先做 OCR。
 2. **挑选生词。** 点击「查看词汇」，对照文中形式、语境释义和原文句子。勾选想记的词，再点击「添加所选」。具体候选词会随模型输出而变化。
 3. **练习原句。** 打开「AI 助手」中的「词汇练习」，选择「单词本新词」。如果选中了 `plant` 且找到了这条原句，题目会是 `The city ____ trees along busy roads to improve air quality.`，答案是 `planted`。核对答案后可以查看完整原句。
-4. **追问文章。** 点击题目出处旁的「问这篇文章」，或在「我的资料」点击文章旁的「提问」。输入「这座城市为什么在繁忙的道路旁植树？新种的树还有哪些作用？」再用「参考原文片段」核对改善空气质量、遮荫和降低洪涝风险这几处信息。
+4. **追问文章。** 点击题目出处旁的「问这篇文章」，或在「我的资料」点击文章旁的「提问」。输入「这座城市为什么在繁忙的道路旁植树？新种的树还有哪些作用？」再用「全文依据」核对改善空气质量、遮荫和降低洪涝风险这几处信息。
 
 | 从原句中选择生词 | 核对答案和出处（图中使用昨天的错词） |
 | :---: | :---: |
@@ -143,7 +190,7 @@ npm --prefix frontend run dev
 
 ### 文章问答
 
-提问前选择一篇已处理完成的文章。助手只检索当前账号下的这篇文章，并按编号显示引用片段。没有达到相似度阈值的片段时，页面会提示依据不足，服务端跳过回答生成。
+提问前选择一篇已处理完成的文章。单篇短文按顺序读取全文，长文检索相关片段。没有达到相似度阈值的片段时，页面会提示依据不足。要对比多篇文章，可以从「AI 助手」进入「跨篇任务」，也可以在「我的资料」中勾选文章。
 
 ### 数据发送范围
 
@@ -151,8 +198,9 @@ npm --prefix frontend run dev
 | --- | --- |
 | 上传文章并处理 | 用于提取词义的文本块和候选词，以及用于生成向量的文本块 |
 | 在单词本点击「详情 / AI」 | 根据所用功能发送目标词，生成语境释义时还会发送相应句子 |
-| 自由输入学习目标 | 目标文字、选中的英文单词、可用工具和执行情况。系统在 WordFlow 内查找原句，不会自动附上账号、原句或文件名 |
-| 文章问答 | 向量模型接收问题，问答模型接收问题和检索到的相关片段 |
+| 词汇练习中的自由输入 | 目标文字、选中的英文单词、可用工具和执行情况。系统在 WordFlow 内查找原句，不会自动附上账号、原句或文件名 |
+| 单篇问答 | 问答模型接收问题和短文全文或长文片段。需要检索时向量模型接收问题 |
+| 对比阅读 | 本地查询词频和浏览原句无需模型。辨义、结构拆解、跨篇对读和综合任务按需发送学习目标、选中词形、语境、已有义项或候选资料的原文。语义检索可将问题或参照原文发给向量模型 |
 
 <details>
 <summary>查看词汇练习的请求示例、工具调用和限制</summary>
@@ -200,14 +248,24 @@ flowchart LR
     E --> F["用错词练习"]
     C -->|已保存的原句| F
     B --> G["生成向量<br/>写入 Qdrant"]
-    G --> H["按文章检索"]
-    H --> I["回答并附原文"]
+    G --> H["按用户与资料范围检索"]
+    H --> I["长文问答与跨篇语义检索"]
+    B --> S["短文问答直接读取全文"]
+    B --> J["MySQL 记录原句、词形和结构线索"]
+    J --> K["词频、语境辨义与句式对照"]
+    K --> L["Agent 综合学习任务"]
+    E -->|近期薄弱词| L
+    I -->|候选原文| L
+    L --> M["对照讲解或换篇练习"]
 ```
 
 - **文档处理**　上传时在同一事务中创建文档和任务记录。[解析器](internal/parser/parser.go) 提取文本、清理空白，并按段落和句子分块。[Worker](internal/worker/worker.go) 收到上传通知后开始处理，也会每 5 秒扫描一次待处理任务。每个进程最多并发处理 2 个任务，单次超时 5 分钟。
 - **词汇提取**　[词库匹配](internal/vocab/bank.go) 识别单词及常见词形变化。[提取步骤](internal/service/extraction_step.go) 每块最多选 60 个候选词，每批最多提交 8 个。模型分析语境释义、重要程度和用法。后端[校验输出](internal/ai/extractor.go)，按词库原形在批内去重。
 - **查词与释义**　单词本支持按前缀和等级搜索。点击「详情 / AI」可以查看语境释义、例句、近义词辨析和记忆技巧。[单词助手](internal/service/ai_service.go) 每次根据句子解释词义，其余三项按单词缓存。
-- **文章问答**　[问答服务](internal/service/rag_service.go) 校验文档归属与状态，将问题向量化，按用户 ID 和文档 ID 检索最多 5 个片段。仅保留原文非空、余弦相似度大于或等于 `RAG_MIN_SCORE` 的片段。`sources` 按提交给模型的顺序返回片段 ID、原文和相似度分数。
+- **文章问答**　[问答服务](internal/service/rag_service.go) 校验文档归属与状态。原文不超过 8 块、合计不超过 8000 字节时按原序读取全文，`full_text=true`。其他情况按用户和文档检索最多 5 个达标片段。
+- **词频与句式**　[阅读索引](internal/reading/index.go) 单独记录每次出现的位置，统计不受每块 60 个候选词的限制。[句式检索](internal/reading/syntax.go) 按从句、修饰和谓语等线索筛选其他文章里的句子，再由模型比较结构，服务端核对主语、谓语和从句片段是否出自原文。
+- **跨文档 RAG**　[语义检索](internal/reading/retrieval.go) 在本人资料范围内查询篇章和段落向量，按文档归并后从 MySQL 回查原句。手动选择不超过 6 份资料对读时直接逐篇取文，较长资料会标明使用了节选。引用校验能确认出处，结论仍需结合原文判断。
+- **综合学习任务**　[阅读 Agent](internal/reading/agent.go) 根据学习目标选择允许的工具。后端校验选定范围和参数，按需查询薄弱词、选取语境、辨义、出题和判分。单次任务最多 10 题，超时为 90 秒。
 - **复习记录**　[复习记录与单词状态](internal/repository/review_repository.go) 在同一事务中写入。`request_id` 的唯一索引防止同一次反馈重复记账。
 
 ## API 速查
@@ -228,6 +286,8 @@ flowchart LR
 | `POST /ai/words/:id/examples`、`POST /ai/words/:id/compare`、`POST /ai/words/:id/mnemonic` | 生成例句、辨析近义词、提供记忆技巧 |
 | `POST /ai/chat` | 提交 `document_id` 和 `question`，返回回答及检索来源 |
 | `POST /ai/agent` | 提交 `goal` 或 `preset` 及可选的 `timezone`，生成练习或查看单词与原句 |
+| `POST /reading/query` | 指定 `action` 和 `scope`。`all` 使用本人的全部已完成资料，`selected` 需同时传 `document_ids`。详见[阅读接口及请求示例](docs/reading-v2.2.md#http-接口) |
+| `POST /reading/submit` | 提交 `occurrence_id`、`kind`、`value` 和 `request_id`，核对词义或原词形。重试时复用同一提交标识 |
 | `GET /reviews/today`、`POST /reviews/submit` | 查询当前已到期的单词，提交 `user_word_id`、`feedback` 和 `request_id` |
 | `GET /statistics/overview`、`GET /statistics/daily?days=14`、`GET /statistics/review` | 查看学习总览、每日趋势和复习反馈分布 |
 
@@ -251,7 +311,7 @@ flowchart LR
 
 **删除资料会清理哪些数据？**
 
-后端在数据库事务中软删除文档并清理任务、文本块和词汇上下文，随后尝试删除磁盘文件和向量。文件或向量清理失败时，后端会在日志中记录警告。
+后端在数据库事务中软删除文档并清理任务、文本块、词汇上下文、原句、单词出现位置、缓存义项和对应的换篇练习记录，随后尝试删除磁盘文件和向量。文件或向量清理失败时，后端会在日志中记录警告。
 
 ## 测试与构建
 
@@ -260,11 +320,29 @@ flowchart LR
 在项目根目录运行以下命令。前端构建包含 TypeScript 类型检查，运行 Go 测试需要 Go 1.26.1 或更高版本。
 
 ```powershell
+npm --prefix frontend run test:reading
 npm --prefix frontend run build
 go test -count=1 -v ./...
 ```
 
 [测试工具](internal/testutil/db.go) 优先使用 `WF_TEST_MYSQL_PASSWORD`。若未设置，且根目录的 `.env` 指向本机 3307 端口、用户为 root，则沿用其中的 `DB_PASSWORD`。MySQL 不可用时，部分测试会跳过，可在详细输出里检查 `SKIP`。模型与向量检索测试使用本地模拟服务或测试替身。
+
+### 对比阅读回归测试
+
+[Vue 组件测试](frontend/tests/reading.test.mjs) 检查管理资料入口、范围选择、词频展示、句子拆解和练习进度。[后端测试](internal/reading/library_test.go) 覆盖历史资料回填、重复词、跨账号隔离、句式筛选及引用核对。
+
+如需用本机 Qdrant 验证上传、跨篇检索、长短文问答和删除清理，可在 MySQL 和 Qdrant 启动后运行[完整流程测试](internal/api/reading_api_test.go)。
+
+```powershell
+$env:WF_TEST_QDRANT = "1"
+try {
+    go test -count=1 -v ./internal/api -run '^TestReadingWorkflow$'
+} finally {
+    Remove-Item Env:WF_TEST_QDRANT
+}
+```
+
+测试在 `127.0.0.1:6333` 创建临时集合，结束后自动清理。对话模型和向量模型返回固定的测试数据，结果用于验证流程。下方的词汇练习评测仅覆盖 `/ai/agent`，跨篇任务的真实模型准确率尚未评测。
 
 ### 词汇练习评测
 

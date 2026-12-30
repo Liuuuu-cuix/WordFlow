@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 )
 
 // 默认单个文本块的最大字符数。
@@ -84,23 +85,41 @@ func splitLongParagraph(para string, maxChars int) []string {
 	if len(para) <= maxChars {
 		return []string{para}
 	}
-	sentences := sentenceEnd.FindAllString(para, -1)
-	if len(sentences) == 0 {
-		return []string{para}
+	// 保留无句号的段尾，例如 PDF 中被分页截断的内容。
+	var sentences []string
+	from := 0
+	for _, end := range sentenceEnd.FindAllStringIndex(para, -1) {
+		sentences = append(sentences, para[from:end[1]])
+		from = end[1]
+	}
+	if from < len(para) {
+		sentences = append(sentences, para[from:])
 	}
 
 	var pieces []string
 	var current string
 	for _, s := range sentences {
 		if len(s) > maxChars {
-			// 单个句子就超长，按 maxChars 硬切。
+			// 优先在空格处分开，避免把一个完整单词拆成两次出现。
 			if current != "" {
 				pieces = append(pieces, strings.TrimSpace(current))
 				current = ""
 			}
 			for len(s) > maxChars {
-				pieces = append(pieces, s[:maxChars])
-				s = s[maxChars:]
+				cut := strings.LastIndexAny(s[:maxChars+1], " \n\t")
+				if cut <= 0 {
+					cut = maxChars
+					for cut > 0 && !utf8.RuneStart(s[cut]) {
+						cut--
+					}
+					if cut == 0 {
+						_, cut = utf8.DecodeRuneInString(s)
+					}
+				}
+				if piece := strings.TrimSpace(s[:cut]); piece != "" {
+					pieces = append(pieces, piece)
+				}
+				s = strings.TrimLeft(s[cut:], " \n\t")
 			}
 			current = s
 			continue

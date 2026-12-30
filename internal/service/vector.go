@@ -20,7 +20,7 @@ type VectorStore interface {
 
 // userDocFilter 构造"用户 + 文档"的检索过滤条件，保证用户只能检索自己的文档。
 func userDocFilter(userID, documentID uint) map[string]any {
-	return map[string]any{"must": []map[string]any{
+	return map[string]any{"must_not": []map[string]any{{"key": "level", "match": map[string]any{"value": "article"}}}, "must": []map[string]any{
 		{"key": "user_id", "match": map[string]any{"value": userID}},
 		{"key": "document_id", "match": map[string]any{"value": documentID}},
 	}}

@@ -14,6 +14,7 @@ const router = createRouter({
     { path: '/login', component: () => import('../views/LoginView.vue') },
     { path: '/', component: () => import('../views/DashboardView.vue'), meta: { requiresAuth: true } },
     { path: '/documents', component: () => import('../views/DocumentsView.vue'), meta: { requiresAuth: true } },
+    { path: '/reading', component: () => import('../views/ReadingView.vue'), meta: { requiresAuth: true } },
     { path: '/words', component: () => import('../views/WordsView.vue'), meta: { requiresAuth: true } },
     { path: '/review', component: () => import('../views/ReviewView.vue'), meta: { requiresAuth: true } },
     { path: '/assistant', component: () => import('../views/AssistantView.vue'), meta: { requiresAuth: true } },

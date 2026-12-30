@@ -97,3 +97,24 @@ func TestEmbeddingStepSkipsEmptyChunks(t *testing.T) {
 		t.Fatalf("没有文本块时不应调用 Embedding，实际调用 %d 次", embedder.calls)
 	}
 }
+
+func TestMultipleChunksGetOneSeparateArticleVector(t *testing.T) {
+	db := testutil.NewDB(t)
+	doc := model.Document{UserID: 2, Filename: "article.txt"}
+	if err := db.Create(&doc).Error; err != nil {
+		t.Fatal(err)
+	}
+	rows := []model.DocumentChunk{{ID: 1, Content: "First."}, {ID: 2, Content: "Last."}}
+	store := &fakeVectorStore{}
+	embed := &fakeEmbedder{vec: []float32{3, 4}}
+	if err := NewEmbeddingStep(embed, store, repository.NewChunkRepository(db)).Run(t.Context(), &doc, rows); err != nil {
+		t.Fatal(err)
+	}
+	if embed.calls != 2 || len(store.upserted) != 3 {
+		t.Fatal("expected one extra local article vector")
+	}
+	profile := store.upserted[2]
+	if profile.ID < 1<<62 || profile.Payload["article_vector"] != true || profile.Vector[0] != .6 || profile.Vector[1] != .8 {
+		t.Fatal(profile)
+	}
+}

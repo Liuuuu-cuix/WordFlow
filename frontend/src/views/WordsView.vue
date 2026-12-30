@@ -206,7 +206,10 @@ function levelName(level: string) {
 
     <el-dialog v-model="detailDialog" :title="detailWord?.word" width="730px" top="9vh">
       <div v-if="detailWord">
-        <div class="definition"><WordMeaning :meaning="detailWord.meaning" /></div>
+        <div class="definition">
+          <WordMeaning :meaning="detailWord.meaning" />
+          <router-link :to="{ path: '/reading', query: { word: detailWord.word } }">我在哪见过 · 跨篇查用法 →</router-link>
+        </div>
         <el-input
           v-model="sentenceInput"
           type="textarea"

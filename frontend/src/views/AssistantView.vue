@@ -148,6 +148,7 @@ async function editPrompt(text: string) {
         <button type="button" :aria-pressed="chat" @click="router.replace(articleQuestion(docId))">
           <el-icon><ChatDotRound /></el-icon>文章问答
         </button>
+        <button type="button" @click="router.push('/reading?mode=agent')">跨篇任务 ↗</button>
       </div>
     </header>
 
@@ -158,7 +159,9 @@ async function editPrompt(text: string) {
         <path d="M95 0q2 13 15 15-13 3-15 16-2-13-15-16Q93 13 95 0M15 53q2 12 14 14-12 2-14 14Q13 69 1 67q12-2 14-14" fill="#ffcd43"/>
       </svg>
       <h2>{{ chat ? '想了解文章的哪一部分？' : '今天想练什么？' }}</h2>
-      <p class="muted">{{ chat ? '选择一篇已处理的文章，回答会附上相关的原文片段。' : '说说想复习哪些词、练几题，或让我帮你找回文章里的原句。' }}</p>
+      <p class="muted">{{ chat ? '选择一篇文章，短文按全文回答，长文检索相关片段。' : '说说想复习哪些词、练几题，或让我帮你找回文章里的原句。' }}
+        <router-link v-if="chat" :to="{path:'/reading',query:{mode:'compare',doc:docId}}">对比其他文章 →</router-link>
+      </p>
 
       <div class="input-box">
         <div v-if="chat" class="document-picker">
@@ -195,7 +198,7 @@ async function editPrompt(text: string) {
       <el-alert v-if="error" type="error" :title="error" show-icon :closable="false" />
       <p class="privacy">
         <el-icon aria-hidden="true"><InfoFilled /></el-icon>
-        {{ chat ? 'AI 会收到你的问题和所选文章中检索到的相关片段。' : 'AI 会收到学习目标、选中的英文单词和步骤统计。文章原句仅在 WordFlow 内查找。' }}
+        {{ chat ? 'AI 会收到问题和所选文章的全文或相关片段。' : 'AI 会收到学习目标、选中的英文单词和步骤统计。文章原句仅在 WordFlow 内查找。' }}
       </p>
     </section>
 
@@ -221,7 +224,7 @@ async function editPrompt(text: string) {
       <p class="muted">{{ answer.question }}</p>
       <p class="answer">{{ answer.answer }}</p>
       <template v-if="answer.sources.length">
-        <h4>参考原文片段 · {{ selectedDoc?.filename }}</h4>
+        <h4>{{ answer.full_text ? '全文依据' : '参考原文片段' }} · {{ selectedDoc?.filename }}</h4>
         <blockquote v-for="(s, i) in answer.sources" :key="s.chunk_id">
           <span>[{{ i + 1 }}]</span><p lang="en">{{ s.content }}</p>
         </blockquote>

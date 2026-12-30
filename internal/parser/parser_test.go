@@ -39,6 +39,13 @@ func TestCleanJoinsBrokenLines(t *testing.T) {
 }
 
 func TestSplitChunks(t *testing.T) {
+	t.Run("未结束的段尾、完整单词与多字节字符", func(t *testing.T) {
+		text := "Trees help. We address extreme heat in summer — address"
+		got := strings.Join(SplitChunks(text, 18), " ")
+		if got != text {
+			t.Fatalf("切块丢失文本或切断单词 %q", got)
+		}
+	})
 	t.Run("短段落合并成一个块", func(t *testing.T) {
 		chunks := SplitChunks("First paragraph.\n\nSecond paragraph.\n\nThird paragraph.", 1500)
 		if len(chunks) != 1 {

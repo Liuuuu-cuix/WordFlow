@@ -1,6 +1,7 @@
 package repository
 
 import (
+	"context"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
@@ -13,6 +14,21 @@ type ChunkRepository struct {
 
 func NewChunkRepository(db *gorm.DB) *ChunkRepository {
 	return &ChunkRepository{db: db}
+}
+
+func (r *ChunkRepository) ShortText(ctx context.Context, uid, docID uint) ([]model.DocumentChunk, error) {
+	var rows []model.DocumentChunk
+	if err := r.db.WithContext(ctx).Where("user_id=? AND document_id=?", uid, docID).Order("chunk_index").Limit(9).Find(&rows).Error; err != nil {
+		return nil, err
+	}
+	n := 0
+	for _, row := range rows {
+		n += len(row.Content)
+	}
+	if len(rows) > 8 || n > 8000 {
+		return nil, nil
+	}
+	return rows, nil
 }
 
 // CreateIfMissing 锁定文档后再次检查，防止并发解析时覆盖另一任务已提交的文本块。

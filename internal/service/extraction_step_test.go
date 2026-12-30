@@ -106,6 +106,19 @@ func TestExtractionStepSavesCandidates(t *testing.T) {
 	}
 }
 
+func TestExtractionDeduplicatesAcrossChunks(t *testing.T) {
+	f := newExtractionFixture(t)
+	f.extractor.words = []ai.ExtractedWord{{Word: "improve", Importance: "high"}}
+	rows := []model.DocumentChunk{{ID: 101, Content: "We improved."}, {ID: 102, Content: "We improve again."}}
+	if err := f.step.Run(t.Context(), f.doc, rows); err != nil {
+		t.Fatal(err)
+	}
+	saved, err := f.contexts.ListForDocument(f.doc.ID)
+	if err != nil || len(saved) != 1 || saved[0].ChunkID != 101 {
+		t.Fatalf("候选词应保留首次有效语境 %v %v", saved, err)
+	}
+}
+
 // AI 没有返回某个候选词时，该词不保存；重新处理不会产生重复记录。
 func TestExtractionStepIsIdempotent(t *testing.T) {
 	f := newExtractionFixture(t)

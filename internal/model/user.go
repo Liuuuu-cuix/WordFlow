@@ -29,5 +29,8 @@ func All() []any {
 		&UserWord{},
 		&WordAIContent{},
 		&ReviewRecord{},
+		&Sentence{},
+		&WordOccurrence{},
+		&ReadingAttempt{},
 	}
 }

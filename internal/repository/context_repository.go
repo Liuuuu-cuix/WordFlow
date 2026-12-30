@@ -1,7 +1,10 @@
 package repository
 
 import (
+	"database/sql"
+
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 
 	"wordflow/internal/model"
 )
@@ -17,14 +20,18 @@ func NewContextRepository(db *gorm.DB) *ContextRepository {
 // ReplaceForDocument 删除文档原有的候选词汇后写入新的，保证重复解析不会产生重复记录。
 func (r *ContextRepository) ReplaceForDocument(documentID uint, contexts []model.WordContext) error {
 	return r.db.Transaction(func(tx *gorm.DB) error {
+		var doc model.Document
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Select("id").First(&doc, documentID).Error; err != nil {
+			return err
+		}
 		if err := tx.Where("document_id = ?", documentID).Delete(&model.WordContext{}).Error; err != nil {
 			return err
 		}
 		if len(contexts) == 0 {
 			return nil
 		}
-		return tx.Create(&contexts).Error
-	})
+		return tx.CreateInBatches(&contexts, 500).Error
+	}, &sql.TxOptions{Isolation: sql.LevelReadCommitted})
 }
 
 // ListForDocument 返回文档的候选词汇，按重要程度和首次出现顺序排列。

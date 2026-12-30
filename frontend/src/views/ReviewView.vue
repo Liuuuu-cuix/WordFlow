@@ -118,6 +118,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keydown))
         <div class="study-word" aria-live="polite" :key="current.id">
           <span v-if="current.level" class="level">{{ current.level.toUpperCase().replace(/^CET([46])$/, 'CET-$1') }}</span>
           <h2 lang="en">{{ current.word }}</h2>
+          <router-link v-if="!saving" :to="{ path: '/reading', query: { word: current.word, practice: '1' } }">换篇考我 →</router-link>
           <div v-if="revealed" class="meaning"><WordMeaning :meaning="current.meaning" /></div>
           <button type="button" class="reveal" :aria-expanded="revealed" :disabled="saving" @click="revealed = !revealed">
             <el-icon :size="19"><Hide v-if="revealed" /><View v-else /></el-icon>
