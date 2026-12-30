@@ -28,7 +28,9 @@ http.interceptors.response.use(
   },
   (err) => {
     const status = err.response?.status
-    const msg = err.response?.data?.message || err.message || '请求失败'
+    const msg = err.response?.data?.message || (status
+      ? `请求失败（${status}），请稍后重试`
+      : '无法连接服务器，请检查网络或稍后再试')
     if (!err.config?.silent || status === 401) ElMessage.error(msg)
     if (status === 401) {
       localStorage.removeItem('token')

@@ -11,7 +11,7 @@ defineEmits<{ restart: [] }>()
 
 <template>
   <div class="results">
-    <section class="surface main-result">
+    <section class="panel main-result">
       <div class="heading">
         <h3>{{ result.scope || '学习目标需要调整' }}</h3>
         <el-button v-if="result.status === 'quiz' || result.status === 'words'" plain @click="$emit('restart')">换个任务</el-button>
@@ -38,7 +38,7 @@ defineEmits<{ restart: [] }>()
         <router-link to="/review">去复习</router-link>
       </div>
     </section>
-    <aside class="surface">
+    <aside class="panel">
       <h4>{{ result.local ? '快捷练习' : '任务记录' }}</h4>
       <div v-for="step in result.steps" :key="step.tool" class="step">
         <el-icon><CircleCheckFilled /></el-icon><span>{{ step.detail }}</span>
@@ -49,27 +49,23 @@ defineEmits<{ restart: [] }>()
 </template>
 
 <style scoped>
-.surface { border: 1px solid #dce5ef; border-radius: 16px; background: white; }
 .heading, .no-data, .step { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .heading { justify-content: space-between; }
 h3, h4, p { margin: 0; }
-h3 { font-size: 19px; }
-h4 { font-size: 16px; }
-small, .privacy { color: #60738d; font-size: 14px; }
+h3 { font-size: 21px; }
+h4 { font-size: 19px; }
+small, .privacy { color: var(--muted); font-size: 14px; }
 .privacy { font-size: 13px; margin-top: 18px; }
 .no-data { margin-top: 16px; gap: 18px; }
-a { color: #1466bd; }
+a { color: var(--blue-text); font-weight: 600; }
 small a { margin-left: 8px; white-space: nowrap; }
-.results { display: grid; grid-template-columns: minmax(0,1fr) 260px; gap: 18px; align-items: start; }
+.results { display: grid; grid-template-columns: minmax(0,1fr) clamp(232px, 21vw, 315px); gap: var(--gap); align-items: start; }
 .main-result { padding: 26px; }
-.note { margin-top: 12px; color: #76520d; background: #fff8e9; padding: 10px 14px; border-radius: 8px; font-size: 14px; }
+.note { margin-top: 12px; color: #76520d; background: #fff8e9; padding: 10px 14px; border-radius: 12px; font-size: 14px; }
 aside { padding: 21px; }
-.step { flex-wrap: nowrap; margin-top: 16px; gap: 8px; font-size: 14px; color: #36506e; align-items: flex-start; }
-.step .el-icon { color: #168075; margin-top: 4px; }
+.step { flex-wrap: nowrap; margin-top: 16px; gap: 8px; font-size: 14px; color: var(--body); align-items: flex-start; }
+.step .el-icon { color: var(--green); font-size: 17px; margin-top: 4px; }
 article { padding: 18px 0; display: grid; gap: 8px; border-bottom: 1px solid #edf1f5; }
-article strong { font-size: 20px; }
-@media (max-width: 780px) {
-  .results { grid-template-columns: minmax(0,1fr); }
-  .main-result { padding: 18px; }
-}
+aside .privacy { border-top: 1px solid var(--line); padding-top: 16px; }
+article strong { font-size: 21px; }
 </style>

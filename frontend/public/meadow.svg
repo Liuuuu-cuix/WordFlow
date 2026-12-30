@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2=".35" y2="1"><stop stop-color="#dff7ff"/><stop offset="1" stop-color="#b5eeff"/></linearGradient>
+    <path id="cloud" fill="#fff" d="M0 39q0-16 19-16Q23 2 46 2t26 16q18-7 24 10 20-1 20 11Z"/>
+    <g id="tree">
+      <rect x="-4" y="-48" width="8" height="49" rx="4" fill="#76bd43"/>
+      <path d="M-11-84q12-25 23 0l15 30q4 8-5 8h-4l13 22q4 9-5 9h-53q-9 0-5-9l14-22h-4q-8 0-4-8" fill="#84d871"/>
+      <path d="M0-91v76h26q9 0 5-9L18-46h4q9 0 5-8L12-84Q7-95 0-91" fill="#65cd74"/>
+    </g>
+    <g id="flower">
+      <path d="M0 1v14" stroke="#68c84a" stroke-width="3"/>
+      <path d="M0 14Q-10 14-10 7-3 7 0 14m0-3q2-8 8-7 0 7-8 7" fill="#68c84a"/>
+      <path d="M-3-3q3-8 6 0 8 1 2 6 0 7-5 2-6 4-5-2-7-6 2-6" fill="white"/>
+      <circle r="2.6" fill="#ffcb19"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h720v260H0z"/>
+  <circle cx="654" cy="54" r="36" fill="#fff8b3" opacity=".64"/>
+  <circle cx="654" cy="54" r="27" fill="#ffe37b"/>
+  <use href="#cloud" transform="translate(310 29) scale(.74)" opacity=".88"/>
+  <use href="#cloud" transform="translate(630 41) scale(1.15)"/>
+  <use href="#cloud" transform="translate(228 109) scale(.67)" opacity=".64"/>
+  <use href="#cloud" transform="translate(-50 147) scale(.82)" opacity=".7"/>
+  <path d="M121 234q125-73 217-79c93-10 196 56 270-5q72-55 112-38v148H0Z" fill="#94e7d1"/>
+  <path d="M0 196q102 16 239 1t195-36q89-17 163 21t123-35v113H0Z" fill="#a7e982"/>
+  <use href="#tree" transform="translate(691 209) scale(.95)"/>
+  <use href="#tree" transform="translate(321 211) scale(.49)"/>
+  <use href="#tree" transform="translate(349 207) scale(.79)"/>
+  <path d="M0 226q48 1 102 5c171 11 255-67 439-36q90 13 179-14v79H0Z" fill="#99e567"/>
+  <path d="M0 216q80 23 222 8t271 0q104 5 227-13v49H0Z" fill="#bbef72"/>
+  <path d="M0 244q115-20 236 0t310 1q82-13 174-8v23H0Z" fill="#a9e757"/>
+  <path d="M9 243h13m103-3h9m132 6h18m-104-15h10m184-3h11m270 20h25" stroke="#81d24d" stroke-width="4" stroke-linecap="round"/>
+  <use href="#flower" transform="translate(54 224) rotate(-12)"/>
+  <use href="#flower" transform="translate(72 229) scale(.7)"/>
+  <use href="#flower" transform="translate(283 216) rotate(9)"/>
+  <use href="#flower" transform="translate(310 225) scale(.72)"/>
+  <use href="#flower" transform="translate(681 212) rotate(16)"/>
+</svg>

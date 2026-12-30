@@ -1,38 +1,19 @@
-<script setup lang="ts">
-defineProps<{ compact?: boolean }>()
-</script>
-
 <template>
-  <h1 class="app-brand" :class="{ compact }">
-    <span lang="en">WordFlow</span>
-    <span class="app-name">英语四六级阅读AI背词助手</span>
-  </h1>
+  <span class="brand" lang="en">
+    <img src="/wordflow.svg" alt="" width="44" height="44" />
+    <span>WordFlow</span>
+  </span>
 </template>
 
 <style scoped>
-.app-brand {
+.brand {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 20px 0;
-  font-size: 24px;
-  line-height: 1.3;
-  text-align: center;
+  align-items: center;
+  gap: .17em;
+  color: #50b900;
+  font: 900 clamp(23px, 2.13vw, 31px)/1 "Segoe UI", sans-serif;
+  letter-spacing: -.055em;
+  -webkit-text-stroke: .4px;
 }
-.app-name {
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--el-text-color-regular);
-}
-.compact {
-  flex: none;
-  gap: 2px;
-  margin: 0;
-  color: var(--el-color-primary);
-  font-size: 19px;
-  text-align: left;
-}
-.compact .app-name {
-  font-size: 13px;
-}
+.brand img { width: 1.5em; height: auto; }
 </style>

@@ -6,6 +6,10 @@ export function articleQuestion(doc?: number) {
 
 const router = createRouter({
   history: createWebHistory(),
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) return savedPosition
+    if (to.path !== from.path) return { top: 0 }
+  },
   routes: [
     { path: '/login', component: () => import('../views/LoginView.vue') },
     { path: '/', component: () => import('../views/DashboardView.vue'), meta: { requiresAuth: true } },

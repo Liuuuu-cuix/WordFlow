@@ -1,161 +1,214 @@
-# 英语四六级阅读AI背词助手（WordFlow）
+# WordFlow · 英语四六级阅读 AI 背词助手
 
-上传一篇英文文章后，你可以在原句里查看生词的含义，把想记的词加入单词本，按到期时间复习。[AI助手](#ai助手) 可以用读过的文章为错词出填空题，也能回答关于文章的问题，并附上检索到的原文片段。
+WordFlow 帮你用读过的英文文章背四六级单词。上传 TXT 或文字版 PDF，结合原句挑选生词，系统会根据你的复习反馈安排下次复习。遇到难懂的段落，可以向 AI 助手提问，再对照回答下方的原文核实。
 
-项目包含 [Vue 3 前端](frontend/src)和 [Go 后端](internal/app/app.go)。Gin 提供 HTTP API，后台 Worker 与 API 运行在同一个进程中。后端通过 GORM 将用户、文档、词汇和复习记录写入 MySQL，Qdrant 保存文章片段的向量及检索所需的原文。
+[界面预览](#界面预览) · [快速开始](#快速开始) · [试读一篇短文](#试读一篇短文) · [AI 助手](#ai-助手) · [复习规则](#复习规则) · [系统设计](#系统设计) · [API 速查](#api-速查) · [常见问题](#常见问题) · [测试与构建](#测试与构建)
 
-[快速开始](#快速开始) · [验证主要功能](#验证主要功能) · [复习规则](#复习规则) · [API 速查](#api-速查) · [数据与排查](#数据与排查)
+## 界面预览
 
-## 从文章到单词本
+学习首页显示今天到期的单词、每日目标和近 7 天或 14 天的学习趋势。截图来自桌面浏览器，账号、学习记录和 AI 回复均为演示数据。点击图片可查看大图。
 
-```mermaid
-flowchart TD
-    A["上传 UTF-8 TXT 或文字版 PDF"] --> B["保存文件，在 MySQL 中创建文档和任务"]
-    B --> C["Worker 解析文本，匹配词库并提取语境释义"]
-    C --> D["词汇与原句写入 MySQL，文本块向量写入 Qdrant"]
-    D --> E["查看候选词，选择加入单词本"]
-    E --> F["提交复习反馈，计算下次复习时间"]
-    D --> G["AI助手 · 文章问答"]
-    F --> I["AI助手 · 词汇练习"]
-    I --> J["原句填空、释义拼写和错题重练"]
-    G --> H["检索相关片段，生成回答并返回来源"]
-```
+[![WordFlow 学习首页，包含待复习词数、学习路线、每日目标和学习趋势图](docs/screenshots/dashboard.png)](docs/screenshots/dashboard.png)
 
-- **文档处理**　上传文件后，后端在同一事务中创建文档和任务记录。[解析器](internal/parser/parser.go)提取文本、清理空白，并按段落和句子切分文本块。当前没有 OCR 功能，PDF 需要包含可提取的文字。
-- **选词**　[词库匹配](internal/vocab/bank.go)先识别原文中的四六级单词并处理常见词形变化。[提取步骤](internal/service/extraction_step.go)每个文本块最多取 60 个候选词，每次最多提交 8 个。模型给出语境释义、重要程度和解释，后端[校验候选范围、原文和重要程度](internal/ai/extractor.go)，在每批结果内按词库原形去重。
-- **查词**　单词本支持按前缀查询公共词库，也能查看这个词在自己文章里的用法。单词助手按句子解释词义，按单词缓存例句、近义词辨析和记忆技巧。
-- **文章问答**　[问答服务](internal/service/rag_service.go)先检查文档归属和处理状态，再把问题转成向量。后端按用户 ID 和文档 ID 从 Qdrant 检索最多 5 个片段，只将余弦相似度达到阈值且原文非空的片段交给问答模型。`sources` 按相同顺序返回片段 ID、原文和相似度分数。没有可用片段时，直接提示依据不足，返回空来源列表并跳过问答模型。
-- **复习与统计**　新加入的单词立即进入待复习列表。仪表盘显示新增词数、复习次数、连续学习天数和到期数量。正确率按选择“记住了”的次数占全部复习次数的比例计算。
+<details>
+<summary>展开查看我的资料、单词本、今日复习和 AI 助手</summary>
+
+| 我的资料 · 上传文章，查看处理进度 | 单词本 · 查词，按学习状态筛选 |
+| :---: | :---: |
+| [![资料页的拖放上传区、文章列表和提问入口](docs/screenshots/documents.png)](docs/screenshots/documents.png) | [![单词本按词性展示释义、四六级等级和学习状态](docs/screenshots/notebook.png)](docs/screenshots/notebook.png) |
+| **今日复习 · 翻看释义，反馈记忆情况** | **AI 助手 · 输入学习目标或选择快捷练习** |
+| [![复习卡片显示 improve 的释义、三种记忆反馈和待复习列表](docs/screenshots/flashcards.png)](docs/screenshots/flashcards.png) | [![词汇练习可输入学习目标，也可以选择昨天的错词、薄弱词、到期词或新词](docs/screenshots/assistant.png)](docs/screenshots/assistant.png) |
+
+</details>
 
 ## 快速开始
 
-需要 Docker Compose 和 Node.js。前端已在 Node.js 18.20.8 下构建过。本地编译后端时还需要 Go 1.26.1 或更高版本。以下命令使用 PowerShell 7，均从项目根目录开始。
+准备好 Docker Compose、Node.js 和 npm。以下命令使用 PowerShell 7，前端已在 Node.js 18.20.8 下通过构建。使用 Docker 运行后端时，宿主机无需安装 Go。
 
-### 1. 配置本地环境
+### 1. 配置环境变量
 
 ```powershell
+git clone https://github.com/Liuuuu-cuix/WordFlow.git
+Set-Location WordFlow
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-编辑 `.env`，填入 `DB_PASSWORD`、`JWT_SECRET` 和 `AI_API_KEY`。服务和词库导入工具都要求这三个值非空。请将真实密钥保留在本地。[完整配置模板](.env.example)与[配置读取逻辑](config/config.go)可供核对。
+如果已有本地仓库，在项目根目录执行最后一行即可。编辑 `.env`，填写三个必填项。后端和词库导入工具启动时都会检查这些值。
 
-| 配置项 | 如何填写 |
+| 必填项 | 用途 |
 | --- | --- |
-| `DB_PASSWORD`、`DB_NAME` | 与 MySQL 实例一致。Compose 首次创建数据库时也使用这两个值 |
-| `JWT_SECRET` | 自行生成的随机签名密钥，默认令牌有效期为 72 小时 |
-| `AI_BASE_URL`、`AI_API_KEY` | 对话与向量接口共用地址和密钥。示例地址为 `https://api.siliconflow.cn/v1`，客户端会拼接 `/chat/completions` 或 `/embeddings` |
-| `AI_MODEL`、`AI_RAG_MODEL` | 前者用于词汇提取、单词助手和词汇练习，后者用于文章问答。选择账号可调用的模型 |
-| `RAG_MIN_SCORE` | 文章问答的最低余弦相似度，默认 `0.7`，范围为 `[-1, 1]`，等于阈值的片段会保留。建议用有答案和无答案的样本评估后调整，修改后重启后端 |
-| `EMBEDDING_MODEL`、`EMBEDDING_DIMENSION` | 示例为 `BAAI/bge-m3` 和 `1024`。输出维度须与 Qdrant 集合一致 |
-| `QDRANT_HOST`、`QDRANT_PORT`、`QDRANT_COLLECTION` | 本地默认使用 `127.0.0.1:6333` 和 `wordflow` 集合 |
-| `UPLOAD_DIR`、`UPLOAD_MAX_SIZE_MB` | 本地默认保存到 `./uploads`，单个文件上限为 10 MB |
+| `DB_PASSWORD` | MySQL 密码。Compose 首次创建数据库时会用它设置 root 密码 |
+| `JWT_SECRET` | 用于签发登录令牌，请设置足够长的随机字符串 |
+| `AI_API_KEY` | 模型服务密钥。请确认账号能调用所选的对话和向量模型 |
 
-**文档隐私**　提取词汇、生成向量和问答时，服务会把相应的文章内容或问题发送至配置的模型服务。首次验证可使用下方示例短文。
+> 请将真实密钥保留在本地。处理文档时，后端会把文章片段发送给配置的模型服务，用于分析词义和生成向量。首次体验可以使用仓库里的 [City Trees.txt](docs/examples/City%20Trees.txt)。
+
+<details>
+<summary>查看模型、检索阈值、文件上传和端口配置</summary>
+
+完整配置见 [环境变量模板](.env.example) 和 [配置读取逻辑](config/config.go)。
+
+| 配置项 | 默认值或说明 |
+| --- | --- |
+| `SERVER_PORT`、`DB_PORT`、`QDRANT_PORT` | 宿主机端口分别为 `8080`、`3307`、`6333` |
+| `DB_NAME`、`DB_USER` | 默认数据库为 `wordflow`，用户为 `root` |
+| `JWT_EXPIRE_HOURS` | 默认 72 小时 |
+| `AI_BASE_URL` | 模板使用 `https://api.siliconflow.cn/v1`，客户端拼接 `/chat/completions` 或 `/embeddings` |
+| `AI_MODEL`、`AI_RAG_MODEL` | 前者用于词汇提取、单词助手和词汇练习，后者用于文章问答 |
+| `EMBEDDING_MODEL`、`EMBEDDING_DIMENSION` | 默认为 `BAAI/bge-m3` 和 `1024`，向量维度须与 Qdrant 集合一致 |
+| `RAG_MIN_SCORE` | 最低余弦相似度，默认 `0.7`，范围为 `[-1, 1]`。可用有答案和无答案的样本评估后调整，修改后重启后端 |
+| `QDRANT_HOST`、`QDRANT_COLLECTION` | 本地 Go 进程默认连接 `127.0.0.1`，Compose 后端连接 `qdrant`，默认集合为 `wordflow` |
+| `UPLOAD_DIR`、`UPLOAD_MAX_SIZE_MB` | 本地默认目录为 `./uploads`，单个文件上限默认为 10 MB |
+
+</details>
 
 ### 2. 启动后端
-
-选择一种方式即可。两种方式都需要单独启动前端。
-
-**方式 A · Docker Compose**
 
 ```powershell
 docker compose up -d --build
 docker compose logs -f backend
 ```
 
-[Compose](docker-compose.yml)启动 MySQL 8.0、Qdrant 和后端。[容器入口脚本](scripts/docker-entrypoint.sh)先导入词库，再启动 API 和 Worker。上传文件存放在挂载到 `/app/uploads` 的命名卷中。退出日志跟踪后容器会继续运行。
+[Compose](docker-compose.yml) 启动 MySQL 8.0、Qdrant 和 Go 后端。[容器入口脚本](scripts/docker-entrypoint.sh) 会先导入词库，再启动 API 和后台任务。看到 `http server listening` 后，按 `Ctrl + C` 退出日志跟踪，容器会继续运行。
 
-**方式 B · 本地运行 Go**
+<details>
+<summary>开发后端时，也可以用 Go 1.26.1 或更高版本在本机运行</summary>
+
+使用下面的命令代替上面的整套 Compose 启动命令。先启动数据库，等 MySQL 就绪后再导入词库、运行服务。
 
 ```powershell
 docker compose up -d mysql qdrant
-# MySQL 就绪后执行
+docker compose ps
+# 等 mysql 显示 healthy 后继续
 go run ./cmd/wordbank import -file data/words.csv
 go run ./cmd/server
 ```
 
-本地 Go 进程通过宿主机的 `3307` 和 `6333` 端口访问 MySQL 和 Qdrant。启动服务时会自动迁移数据库表、加载词库并尝试初始化向量集合。切换运行方式时，注意容器卷和本地 `uploads/` 使用不同的文件存储位置。
+本地 Go 进程默认通过 `127.0.0.1:3307` 和 `127.0.0.1:6333` 访问 MySQL 与 Qdrant。启动时会自动迁移表结构、加载词库并尝试初始化向量集合。Compose 后端将文件保存在挂载到 `/app/uploads` 的命名卷里，切换运行方式时请留意上传目录的差异。
+
+</details>
 
 ### 3. 启动前端
 
-在另一个终端中先检查后端，再启动 Vue 开发服务器。
+在项目根目录打开另一个终端，检查后端并启动前端。
 
 ```powershell
 (Invoke-RestMethod 'http://localhost:8080/api/v1/health').data
-Set-Location frontend
-npm ci
-npm run dev
+npm --prefix frontend ci
+npm --prefix frontend run dev
 ```
 
-当 `status` 为 `ok` 且 `database` 为 `up` 时，API 可以连接 MySQL。模型接口和 Qdrant 需要通过文档处理和问答另行验证。
+当健康检查返回 `status = ok` 和 `database = up` 时，API 已连通 MySQL。打开 [http://localhost:5173](http://localhost:5173)，点击「立即注册」。[Vite](frontend/vite.config.ts) 将 `/api` 转发到 `http://localhost:8080`，如果修改了后端端口，请同步更新代理目标。
 
-打开 `http://localhost:5173` 注册账号。前端使用 Vue 3、TypeScript、Pinia、Element Plus 和 ECharts。[Vite](frontend/vite.config.ts)将 `/api` 代理到 `http://localhost:8080`。如果修改了后端端口，请同步修改代理目标。
+**不上传文章也能先试用。** 在「单词本」搜索 `improve`，点击「加入」。进入「复习」，查看释义并选择「记住了」。首次记住后，下一次复习安排在一天后。回到「学习首页」即可查看记录。这几步无需调用模型。
 
-## 验证主要功能
+## 试读一篇短文
 
-**先验证词库与复习。** 在“单词本”中搜索 `improve` 并点击“加入”。打开“复习”，对该词选择“记住了”。首次记住后，下一次复习安排在一天后。回到“仪表盘”查看本次记录。这条路径不需要向模型发请求。
+用仓库里的 [City Trees.txt](docs/examples/City%20Trees.txt) 试试原句填空。单词本会把文中的 `planted` 记作原形 `plant`，填空时则要写出文章里实际出现的词形。
 
-**再验证文档处理与问答。** 将下面的英文保存为 UTF-8 编码的 `article.txt`。
+> The city **planted** trees along busy roads to improve air quality. The new trees also provide shade and help protect the local environment. Their roots absorb rainwater and reduce the risk of flooding.
 
-```text
-The city planted trees along busy roads to improve air quality.
-The new trees also provide shade and help protect the local environment.
-```
+1. **上传文章。** 在「我的资料」中将文件拖入上传区。点击「刷新状态」，等文章显示「已完成」。扫描版 PDF 需要先做 OCR。
+2. **挑选生词。** 点击「查看词汇」，对照文中形式、语境释义和原文句子。勾选想记的词，再点击「添加所选」。具体候选词会随模型输出而变化。
+3. **练习原句。** 打开「AI 助手」中的「词汇练习」，选择「单词本新词」。如果选中了 `plant` 且找到了这条原句，题目会是 `The city ____ trees along busy roads to improve air quality.`，答案是 `planted`。核对答案后可以查看完整原句。
+4. **追问文章。** 点击题目出处旁的「问这篇文章」，或在「我的资料」点击文章旁的「提问」。输入「这座城市为什么在繁忙的道路旁植树？新种的树还有哪些作用？」再用「参考原文片段」核对改善空气质量、遮荫和降低洪涝风险这几处信息。
 
-1. 进入“我的资料”，点击“上传 TXT / PDF”。点击“刷新状态”，等文档显示“已完成”。
-2. 点击“词汇”，检查候选词的文中形式、语境释义和原句。点击“加入”即可将选中的词放进个人单词本。
-3. 点击 `article.txt` 旁的「提问」，或进入「AI助手」的「文章问答」并选择该文件。提问“这座城市为什么在繁忙的道路旁植树？” 对照「参考原文片段」，检查回答是否提到改善空气质量。
+| 从原句中选择生词 | 核对答案和出处（图中使用昨天的错词） |
+| :---: | :---: |
+| [![City Trees.txt 的候选词汇，plant 对应原文中的 planted，语境义为种植](docs/screenshots/candidates.png)](docs/screenshots/candidates.png) | [![在昨天的错词练习中填入 planted 后，查看原形、释义、完整原句和任务记录](docs/screenshots/quiz.png)](docs/screenshots/quiz.png) |
 
-## AI助手
+<details>
+<summary>查看文章问答示例和英文出处</summary>
 
-顶部导航的「AI助手」入口为 `/assistant`。旧链接 `/agent` 和 `/chat` 分别跳转到「词汇练习」和「文章问答」。两个模式共用输入框，分别保留草稿。切换模式会取消正在进行的请求，已生成的练习和答题进度会保留到离开或刷新页面。
+[![AI 助手回答城市植树的目的，并列出 City Trees.txt 中对应的英文片段](docs/screenshots/article-qa.png)](docs/screenshots/article-qa.png)
 
-- **词汇练习**　可以从「复习」页点击「用错词练习」。查看词表或核对答案后，点击原句旁的「问这篇文章」，即可带着该文章进入问答。切回「词汇练习」能接着答题。
-- **文章问答**　选择已处理完成的文章，输入问题或选用示例，点击「提问」。助手仅检索所选文章，回答下方按编号列出参考片段。模型服务会收到问题和检索到的相关片段。
+</details>
 
-已有 Docker 环境首次引入词汇练习接口时，在项目根目录运行 `docker compose up -d --build backend` 重新构建后端。两个接口都已可用时，合并入口只需更新前端。
+## AI 助手
 
-### 试用词汇练习
+在左侧导航打开「AI 助手」，可以在「词汇练习」和「文章问答」之间切换。两个模式各自保留输入草稿，按 `Ctrl + Enter` 可提交。切换模式会取消正在进行的请求，已生成的练习和答题进度会保留到离开或刷新页面。
 
-1. 先按上面的示例上传植树短文。文章处理完成后，将候选词中的一个词加入单词本，在「复习」中选择「忘记了」。要保留自己的真实学习进度，可以用测试账号演示。
-2. 输入「用今天忘记的单词，结合我上传的文章出题」，点击「开始任务」。任务记录会列出实际完成的步骤以及找到的词数和原句数。
-3. 填入文章实际使用的词形。例如原句为 `The city planted trees.`，题干为 `The city ____ trees.`，答案是 `planted`。核对后可以回看原句、文件名、释义和可选的 AI 助记。跳过和答错的题可以单独重练。
-4. 没有文章时，可直接给单词本加词，点击「快捷练习」里的「单词本新词」。这一路径不请求模型，不需要等待复习到期。
+### 词汇练习
 
-| 可以尝试的目标 | 预期结果 |
+| 想做什么 | 可以这样操作 |
 | --- | --- |
-| 把昨天忘记的词放回文章原句，给我 5 道练习题 | 按昨天的「忘记了」记录去重选词，优先原句填空，缺少原句时改用释义拼写 |
-| 列出近 7 天忘记或模糊的词和原句，不出题 | 直接查看词表、释义和已有出处 |
-| 从到期的单词中选 3 个，考我拼写 | 按到期顺序选词，直接看中文写英文 |
+| 马上练一组 | 在「快捷练习」中选择「昨天忘记的词」「近 7 天薄弱词」「当前到期词」或「单词本新词」。每组最多 5 题，服务端直接从已有记录出题，无需调用模型 |
+| 用错词出题 | 从「复习」点击「用错词练习」，输入「把昨天忘记的词放回文章原句，给我 5 道练习题」 |
+| 回看原句 | 输入「列出近 7 天忘记或模糊的词和原句，不出题」 |
+| 练习拼写 | 输入「从到期的单词中选 3 个，考我拼写」 |
 
-**数据范围。** 错词只指「忘记了」，薄弱词包含「忘记了」和「模糊」。时间范围支持今天、昨天、近 7 天和近 30 天，后两者包含今天。按浏览器时区划分自然日，未传时区时采用服务端时区。仅从当前单词本选词，按最后一次符合条件的反馈排序，同一单词只出一次。无匹配记录时停止，不会偷偷切换到其他日期。
+**选词范围**　错词指选择了「忘记了」的词，薄弱词还包括「模糊」。可指定今天、昨天、近 7 天或近 30 天，后两项包含今天。按浏览器时区划分自然日，未传时区时使用服务端时区。系统只选当前单词本里的词，按最后一次符合条件的反馈时间排序并去重。找不到记录时会提示调整范围。
 
-**原句和答案。** [原句查询](internal/repository/study_repository.go) 按单词 ID 匹配本人已处理完成、尚未删除的文章中保存的生词上下文。每词取最新一条不超过 600 字符的非空记录，检查文中词形是否以完整单词出现。未提取为候选词的段落不参与查找。指定只出原句填空时，缺少依据的词会跳过。[出题逻辑](internal/service/study_quiz.go) 从已有数据构造题干和答案。浏览器忽略答案大小写和首尾空白，按目标词形判分，不判同义词。成绩只在本轮页面中保留，刷新后清除，不写入复习记录。
+**题型与判分**　自动出题优先使用原句，缺少原句时改考释义拼写。指定只做原句填空时会跳过缺少原句的词。判分忽略大小写和首尾空白，按目标词形匹配。可以单独重练跳过和答错的题。练习成绩只保留在当前页面，不影响复习计划和统计。
 
-### 词汇练习的调用方式及限制
+### 文章问答
 
-登录后向 `POST /api/v1/ai/agent` 提交 JSON。`goal` 和 `preset` 二选一。
+提问前选择一篇已处理完成的文章。助手只检索当前账号下的这篇文章，并按编号显示引用片段。没有达到相似度阈值的片段时，页面会提示依据不足，服务端跳过回答生成。
+
+### 数据发送范围
+
+| 操作 | 配置的模型服务会收到什么 |
+| --- | --- |
+| 上传文章并处理 | 用于提取词义的文本块和候选词，以及用于生成向量的文本块 |
+| 在单词本点击「详情 / AI」 | 根据所用功能发送目标词，生成语境释义时还会发送相应句子 |
+| 自由输入学习目标 | 目标文字、选中的英文单词、可用工具和执行情况。系统在 WordFlow 内查找原句，不会自动附上账号、原句或文件名 |
+| 文章问答 | 向量模型接收问题，问答模型接收问题和检索到的相关片段 |
+
+<details>
+<summary>查看词汇练习的请求示例、工具调用和限制</summary>
+
+登录后向 `POST /api/v1/ai/agent` 提交 JSON，`goal` 和 `preset` 二选一。
 
 ```json
-{"goal":"用昨天忘记的单词出 5 道题，优先使用文章原句","timezone":"Asia/Shanghai"}
+{
+  "goal": "用昨天忘记的单词出 5 道题，优先使用文章原句",
+  "timezone": "Asia/Shanghai"
+}
 ```
 
-- **自由输入**　目标为 1–300 字。[模型客户端](internal/ai/study.go) 复用 `AI_MODEL` 和现有 JSON 对话接口。模型按轮选择一个工具，[服务端](internal/service/study_agent.go) 校验参数、执行并反馈结果。可用工具依次为选词（`review_words`、`due_words` 或 `notebook_words`）、按需检索（`find_sentences`）、输出（`show_words` 或 `make_quiz`）。不支持的目标可返回 `unsupported`。默认 5 个词，上限 10 个。最多执行 3 个工具，额外允许一次纠正无效选择，任务总超时 45 秒。模型请求沿用客户端的有限重试。
-- **快捷练习**　例如 `{"preset":"recent","timezone":"Asia/Shanghai"}`。可选 `yesterday`、`recent`、`due` 和 `notebook`，分别对应昨天忘记的词、近 7 天薄弱词、当前到期词和近期加入单词本的词。每次最多 5 题，直接调用本地工具。原有服务启动配置仍然适用。
-- **返回结果**　`data.status` 为 `quiz`、`words`、`empty` 或 `unsupported`，`items` 为题目或词条，`steps` 记录执行结果。模型异常或超时时，页面可取消、重试或选择快捷练习。
-- **隐私**　自由输入会把目标文本、所选英文单词、可用工具和步骤统计发送给配置的模型服务。本功能不会把账号、原句或文件名自动附加到请求中。请勿在目标中输入敏感信息。用户身份来自登录状态，模型无法指定账号或文档编号。
+- **自由输入**　目标长度为 1–300 字，默认选 5 个词，最多 10 个。[模型客户端](internal/ai/study.go) 每轮提供当前可用的工具，[服务端](internal/service/study_agent.go) 校验并执行。先选词（`review_words`、`due_words` 或 `notebook_words`），按需查原句（`find_sentences`），再生成词表或练习（`show_words` 或 `make_quiz`）。最多执行 3 个工具，额外允许一次纠错，任务总超时 45 秒。
+- **快捷练习**　例如 `{"preset":"recent","timezone":"Asia/Shanghai"}`。`yesterday`、`recent`、`due` 和 `notebook` 分别对应昨天忘记的词、近 7 天薄弱词、当前到期词和近期加入单词本的词。
+- **原句来源**　[原句查询](internal/repository/study_repository.go) 只读取本人已完成且未删除的文章中保存的候选词上下文。每词取最新一条不超过 600 字符的非空记录。[出题逻辑](internal/service/study_quiz.go) 检查文中词形是否以完整单词出现，再用原句构造题干和答案。
+- **返回结果**　`data.status` 为 `quiz`、`words`、`empty` 或 `unsupported`。`items` 包含题目或词条，`steps` 记录各步结果。异常或超时时可以重试或改用快捷练习。
+
+前端入口为 `/assistant`。旧链接 `/agent` 和 `/chat` 分别跳转到词汇练习和文章问答。旧版 Docker 后端如果缺少练习接口，在项目根目录运行 `docker compose up -d --build backend`。
+
+</details>
 
 ## 复习规则
 
-[调度算法](internal/algorithm/review_algorithm.go)用当前记忆阶段和本次反馈计算下一次复习时间。
+新加入单词本的词立即进入待复习列表。可以从右侧列表选词，按空格键切换释义，再点击按钮或按数字键提交反馈。[调度算法](internal/algorithm/review_algorithm.go) 根据当前记忆阶段和本次反馈安排下次复习。
 
-| 反馈 | 下次复习 | 记忆阶段 |
-| --- | --- | --- |
-| 忘记了 `FORGOT` | 10 分钟后 | 保持不变 |
-| 模糊 `VAGUE` | 24 小时后 | 降一级，最低为 0 |
-| 记住了 `REMEMBERED` | 按阶段依次间隔 1、2、4、7、15、30 天 | 每次升一级，走完 30 天间隔后再次记住则标记为 `MASTERED` |
+| 快捷键 | 反馈 | 下次复习 | 记忆阶段 |
+| :---: | --- | --- | --- |
+| `1` | 忘记了 `FORGOT` | 10 分钟后 | 保持不变 |
+| `2` | 模糊 `VAGUE` | 24 小时后 | 降一级，最低为 0 |
+| `3` | 记住了 `REMEMBERED` | 依次间隔 1、2、4、7、15、30 天 | 每次升一级，走完 30 天间隔后再次记住即标为已掌握 |
 
-提交复习时，`user_word_id` 取自 `GET /reviews/today` 返回条目的 `id`，与公共词库的 `word_id` 不同。每次新反馈生成唯一的 `request_id`，网络重试时沿用原值。[复习记录和单词状态](internal/repository/review_repository.go)在同一事务内写入，`request_id` 唯一索引避免重复记账。
+首页的复习正确率是「记住了」的次数占全部复习次数的比例。每日目标默认为新增 10 个词、复习 20 次。点击铅笔图标可以调整，目标按账号保存在当前浏览器中，不改变复习时间。
+
+## 系统设计
+
+[桌面前端](frontend/src) 使用 Vue 3、TypeScript、Pinia、Element Plus 和 ECharts。[Go 后端](internal/app/app.go) 在同一进程中运行 Gin HTTP API 和后台 Worker，通过 GORM 访问 MySQL。Qdrant 保存文章片段的向量和检索所需的原文。
+
+```mermaid
+flowchart LR
+    A["上传 TXT / PDF"] --> B["后台解析与分块"]
+    B --> C["匹配四六级词库<br/>提取语境释义"]
+    C --> D["选词加入单词本"]
+    D --> E["按期复习"]
+    E --> F["用错词练习"]
+    C -->|已保存的原句| F
+    B --> G["生成向量<br/>写入 Qdrant"]
+    G --> H["按文章检索"]
+    H --> I["回答并附原文"]
+```
+
+- **文档处理**　上传时在同一事务中创建文档和任务记录。[解析器](internal/parser/parser.go) 提取文本、清理空白，并按段落和句子分块。[Worker](internal/worker/worker.go) 收到上传通知后开始处理，也会每 5 秒扫描一次待处理任务。每个进程最多并发处理 2 个任务，单次超时 5 分钟。
+- **词汇提取**　[词库匹配](internal/vocab/bank.go) 识别单词及常见词形变化。[提取步骤](internal/service/extraction_step.go) 每块最多选 60 个候选词，每批最多提交 8 个。模型分析语境释义、重要程度和用法。后端[校验输出](internal/ai/extractor.go)，按词库原形在批内去重。
+- **查词与释义**　单词本支持按前缀和等级搜索。点击「详情 / AI」可以查看语境释义、例句、近义词辨析和记忆技巧。[单词助手](internal/service/ai_service.go) 每次根据句子解释词义，其余三项按单词缓存。
+- **文章问答**　[问答服务](internal/service/rag_service.go) 校验文档归属与状态，将问题向量化，按用户 ID 和文档 ID 检索最多 5 个片段。仅保留原文非空、余弦相似度大于或等于 `RAG_MIN_SCORE` 的片段。`sources` 按提交给模型的顺序返回片段 ID、原文和相似度分数。
+- **复习记录**　[复习记录与单词状态](internal/repository/review_repository.go) 在同一事务中写入。`request_id` 的唯一索引防止同一次反馈重复记账。
 
 ## API 速查
 
@@ -178,25 +231,50 @@ The new trees also provide shade and help protect the local environment.
 | `GET /reviews/today`、`POST /reviews/submit` | 查询当前已到期的单词，提交 `user_word_id`、`feedback` 和 `request_id` |
 | `GET /statistics/overview`、`GET /statistics/daily?days=14`、`GET /statistics/review` | 查看学习总览、每日趋势和复习反馈分布 |
 
-## 数据与排查
+提交复习时，`user_word_id` 取自 `GET /reviews/today` 返回条目的 `id`，与公共词库的 `word_id` 不同。每次新反馈生成唯一的 `request_id`，网络重试时沿用原值。
 
-- **词库与释义**　[words.csv](data/words.csv)保留 5,781 个词条，四级 3,786 个、六级 1,995 个。释义按词性分组，例如 `n. 植物、工厂、设施、设备；vt. 栽种、种植、建立、设立`。联合词性写作 `vt. & vi.`。原词表转换产生的四个残片（`ar`、`ath`、`h`、`nj.`）保留空释义。
-- **更新现有词库**　使用 Docker 时运行 `docker compose up -d --build backend`，本地运行时执行 `go run ./cmd/wordbank import -file data/words.csv`。导入按单词更新，保留已有单词 ID 和复习记录。只更新释义时刷新页面即可。若新增了单词，需重启本地后端以重新加载匹配词表。
-- **文档长时间未完成**　[Worker](internal/worker/worker.go)由上传通知唤醒，也会每 5 秒扫描一次待处理任务。每个进程最多同时处理 2 个任务，单次处理设置 5 分钟超时。启动时会把遗留的 `processing` 任务重新排队。
-- **文档处理失败**　先查看状态接口的 `error_message` 和 `attempts`。可重试错误默认最多自动尝试 3 次，文件无法打开或提取不到文本时直接失败。扫描件需要先做 OCR。只有 `failed` 状态可以手动重试。
-- **健康检查正常但向量写入失败**　核对模型接口地址、密钥、向量维度和 Qdrant 集合。集合初始化失败时服务仍可启动。更换向量模型后应使用匹配的集合并重新处理文档。
-- **删除文档**　服务在数据库事务内软删除文档并清理任务、文本块和词汇上下文，随后尝试删除磁盘文件和向量。后两步失败只记录警告，排查时需查看后端日志。
+## 常见问题
+
+**文档一直在处理中，怎样排查？**
+
+先点击「刷新状态」，再通过 `docker compose logs --tail 100 backend` 或状态接口查看 `error_message` 和 `attempts`。临时错误最多自动尝试 3 次，无法打开文件或提取不到文本时直接失败。只有状态为 `failed` 的文档可以手动重试。后端重启时会把遗留的 `processing` 任务重新排队。
+
+**健康检查正常，为什么文章处理或问答仍会失败？**
+
+健康检查只验证 API 和 MySQL。请核对模型地址、密钥、模型权限、向量维度和 Qdrant 集合。集合初始化失败时后端仍可启动。更换向量模型后应使用匹配的集合并重新处理文档。
+
+**词库有多少词，如何更新？**
+
+[默认词库](data/words.csv) 包含 5,781 个词条，其中四级 3,786 个、六级 1,995 个。释义按词性分组，联合词性写作 `vt. & vi.`。原词表转换产生的 4 个残片（`ar`、`ath`、`h`、`nj.`）保留空释义。
+
+更新 CSV 后，使用 Docker 时执行 `docker compose up -d --build backend`，本地运行时执行 `go run ./cmd/wordbank import -file data/words.csv`。导入按单词更新，保留已有单词 ID 和复习记录。只更新释义时刷新页面即可，新增单词后需要重启本地后端以重新加载匹配词表。
+
+**删除资料会清理哪些数据？**
+
+后端在数据库事务中软删除文档并清理任务、文本块和词汇上下文，随后尝试删除磁盘文件和向量。文件或向量清理失败时，后端会在日志中记录警告。
 
 ## 测试与构建
 
-单独验证 AI助手的词汇练习可执行 `go test -count=1 -v -run '^TestStudy' ./internal/ai ./internal/service ./internal/api`。模型协议和服务测试可离线执行。[接口测试](internal/api/study_api_test.go) 需要独立 MySQL 测试库，使用本地模拟模型验证多轮调用、用户隔离、日期边界、文档状态和快捷练习。
+> **测试会清空测试表。** 接口、Worker 和部分业务测试默认连接 `127.0.0.1:3307` 上的独立数据库 `wordflow_test`。自定义 `WF_TEST_MYSQL_ADMIN_DSN` 和 `WF_TEST_MYSQL_DSN` 时，请只指向专用测试实例和测试库。
 
-**真实模型任务评测**　对 40 条自建中文指令，使用 Qwen2.5-7B-Instruct 和独立 MySQL 合成数据，优化前后各执行两轮。按阶段提供工具说明后，任务成功率从 27/80（33.75%）提高到 59/80（73.75%），超时计失败。详见[题集、逐题记录与复测方法](eval/study/README.md)。运行 `go test -count=1 ./cmd/studyeval` 可离线复核已有成绩。
+在项目根目录运行以下命令。前端构建包含 TypeScript 类型检查，运行 Go 测试需要 Go 1.26.1 或更高版本。
 
 ```powershell
-# 在项目根目录执行
-go test -count=1 -v ./...
 npm --prefix frontend run build
+go test -count=1 -v ./...
 ```
 
-接口、Worker 和部分业务测试使用独立的 MySQL 库 `wordflow_test`，默认连接 `127.0.0.1:3307`。本地连接优先使用 `WF_TEST_MYSQL_PASSWORD`，未设置时，若项目根目录的 `.env` 指向本机 3307 端口且用户为 root，则沿用其中的 `DB_PASSWORD`。测试会清空测试表，若设置 `WF_TEST_MYSQL_ADMIN_DSN` 和 `WF_TEST_MYSQL_DSN`，请只指向专用测试实例和测试库。MySQL 不可用时相关用例会跳过，可在详细输出中检查 `SKIP`。模型调用和向量检索测试使用本地模拟服务或测试替身，无需真实 API 密钥。
+[测试工具](internal/testutil/db.go) 优先使用 `WF_TEST_MYSQL_PASSWORD`。若未设置，且根目录的 `.env` 指向本机 3307 端口、用户为 root，则沿用其中的 `DB_PASSWORD`。MySQL 不可用时，部分测试会跳过，可在详细输出里检查 `SKIP`。模型与向量检索测试使用本地模拟服务或测试替身。
+
+### 词汇练习评测
+
+```powershell
+# 验证模型协议、工具调用与接口行为
+go test -count=1 -v -run '^TestStudy' ./internal/ai ./internal/service ./internal/api
+# 离线复核已保存的评测成绩
+go test -count=1 ./cmd/studyeval
+```
+
+[接口测试](internal/api/study_api_test.go) 使用独立 MySQL 测试库验证多轮调用、用户隔离、日期边界、文档状态和快捷练习。
+
+在 40 条自建中文指令上，使用 Qwen2.5-7B-Instruct 和合成学习记录，优化前后各执行两轮。分阶段提供工具说明后，任务成功率从 27/80（33.75%）提高到 59/80（73.75%），超时计为失败。两轮使用同一组指令，详见[题集、逐题记录与复测方法](eval/study/README.md)。

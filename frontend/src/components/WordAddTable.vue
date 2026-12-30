@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElCheckbox, ElMessage, ElTable, ElTableColumn, ElTag } from 'element-plus'
 import { api } from '../api'
 
 interface WordRow {
@@ -96,6 +96,7 @@ async function add(ids: number[]) {
     </div>
   </div>
   <el-table :data="words" :height="height" :max-height="maxHeight" :empty-text="emptyText">
+    <!-- @vue-generic {WordRow} -->
     <el-table-column width="44" align="center" fixed="left">
       <template #header>
         <el-checkbox
@@ -116,10 +117,13 @@ async function add(ids: number[]) {
       </template>
     </el-table-column>
     <slot name="word">
-      <el-table-column prop="word" label="单词" min-width="112" />
+      <el-table-column label="单词" min-width="116">
+        <template #default="{ row }"><strong lang="en">{{ row.word }}</strong></template>
+      </el-table-column>
     </slot>
     <slot />
-    <el-table-column label="操作" width="80" align="center" fixed="right">
+    <!-- @vue-generic {WordRow} -->
+    <el-table-column label="操作" width="90" align="center" fixed="right">
       <template #default="{ row }">
         <el-tag v-if="isAdded(row)" type="success" size="small">已加入</el-tag>
         <el-button v-else link type="primary" :disabled="busy" @click="add([row.word_id])">加入</el-button>
@@ -137,7 +141,7 @@ async function add(ids: number[]) {
 }
 .toolbar {
   justify-content: space-between;
-  margin-bottom: 12px;
+  margin-bottom: 19px;
 }
 .summary {
   color: var(--el-text-color-regular);
@@ -146,4 +150,5 @@ async function add(ids: number[]) {
 .buttons .el-button {
   margin: 0;
 }
+strong { font-size: 16px; color: var(--ink); }
 </style>

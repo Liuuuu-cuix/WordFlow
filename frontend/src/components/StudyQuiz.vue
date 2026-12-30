@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
+import { ElProgress } from 'element-plus'
 import type { StudyQuestion } from '../api'
 import { articleQuestion } from '../router'
+import ArtIcon from './ArtIcon.vue'
 import WordMeaning from './WordMeaning.vue'
 
 const props = defineProps<{ questions: StudyQuestion[] }>()
@@ -16,6 +18,8 @@ const input = ref<HTMLInputElement>()
 const current = computed(() => round.value[index.value])
 const mistakes = computed(() => attempts.value.filter(a => !a.correct))
 const progress = computed(() => Math.round(attempts.value.length / round.value.length * 100))
+
+onMounted(() => input.value?.focus())
 
 function grade(skip = false) {
   if (!current.value || checked.value || (!skip && !answer.value.trim())) return
@@ -46,7 +50,7 @@ function advance(repeat?: StudyQuestion[]) {
       <span>{{ current.kind === 'cloze' ? '原句填空' : '释义拼写' }}</span>
       <span>第 {{ index + 1 }} / {{ round.length }} 题</span>
     </div>
-    <el-progress :percentage="progress" :show-text="false" :stroke-width="5" />
+    <el-progress :percentage="progress" :show-text="false" :stroke-width="14" color="#71d22c" />
     <div v-if="current.kind === 'cloze'" class="prompt">
       <p>根据语境填入原文中的英文词形。</p>
       <div lang="en">{{ current.question }}</div>
@@ -74,7 +78,7 @@ function advance(repeat?: StudyQuestion[]) {
       </div>
       <div class="explanation">
         <strong v-if="current.word !== current.answer.toLowerCase()">原形 {{ current.word }}</strong>
-        <WordMeaning :meaning="current.meaning" />
+        <WordMeaning v-if="current.question !== current.meaning" :meaning="current.meaning" />
         <template v-if="current.source">
           <p lang="en">{{ current.source.sentence }}</p>
           <small>
@@ -91,6 +95,7 @@ function advance(repeat?: StudyQuestion[]) {
     </div>
   </section>
   <section v-else class="summary" aria-live="polite">
+    <ArtIcon :name="mistakes.length ? 'target' : 'trophy'" />
     <h4>本轮答对 {{ round.length - mistakes.length }} / {{ round.length }} 题</h4>
     <ul v-if="mistakes.length">
       <li v-for="a in mistakes" :key="a.question.word">
@@ -111,35 +116,38 @@ function advance(repeat?: StudyQuestion[]) {
 </template>
 
 <style scoped>
-.quiz, .summary { margin-top: 22px; }
+.quiz, .summary { margin-top: 26px; }
+.summary .art-icon { width: 76px; margin: 0 auto 12px; }
+.summary > h4, .summary > p { text-align: center; }
 .status, .controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-.status, .hint, .prompt > p, small, li span { font-size: 14px; color: #5e728e; }
+.status, .hint, .prompt > p, small, li span { font-size: 14px; color: var(--muted); }
 .status { margin-bottom: 10px; }
-.status span:first-child { color: #1362b9; font-weight: 600; }
-.prompt { margin: 24px 0; font-size: 19px; }
+.status span:first-child { color: var(--blue-text); font-weight: 600; }
+.prompt { margin: 32px 0; font-size: 20px; }
 .prompt [lang="en"] { font-size: 22px; line-height: 1.6; }
 p, h4 { margin: 0; }
 .prompt p { margin-bottom: 8px; }
 form input {
   width: 100%;
   padding: 12px 14px;
-  border-radius: 8px;
-  border: 1px solid #c0cfe0;
+  border-radius: 12px;
+  border: 2px solid var(--el-border-color);
+  background: var(--soft);
   color: inherit;
   font: inherit;
   font-size: 18px;
   box-sizing: border-box;
 }
-input:focus { outline: 3px solid #e4f0ff; border-color: #3794ea; }
+input:focus { outline: 3px solid var(--blue-wash); border-color: var(--blue); background: white; }
 .hint { margin-top: 10px; }
 .controls { margin-top: 20px; }
-.el-button { margin: 0; border-radius: 8px; }
+.el-button { margin: 0; }
 .controls .el-button + .el-button { margin-left: 8px; }
 .feedback, .tip { padding: 12px 16px; border-radius: 10px; }
 .feedback { background: #fff3ea; color: #9c4c16; }
-.correct { background: #e9f8f1; color: #116944; }
+.correct { background: var(--green-wash); color: var(--green-text); }
 .explanation { display: grid; gap: 10px; margin: 16px 0; }
-.explanation a { color: #1466bd; margin-left: 8px; white-space: nowrap; }
+.explanation a { color: var(--blue-text); margin-left: 8px; white-space: nowrap; }
 .tip { background: #f0f6ff; color: #275694; }
 .summary h4 { font-size: 22px; margin-bottom: 10px; }
 ul { list-style: none; padding: 0; }

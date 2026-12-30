@@ -144,6 +144,7 @@ export const api = {
 
   documents: (options?: { signal: AbortSignal; silent: boolean }) =>
     http.get<unknown, DocumentItem[]>('/documents', options),
+  uploadDocument: (data: FormData) => http.post<unknown, DocumentItem>('/documents', data),
   documentStatus: (id: number) => http.get<unknown, DocumentStatus>(`/documents/${id}/status`),
   retryDocument: (id: number) => http.post<unknown, DocumentStatus>(`/documents/${id}/retry`),
   deleteDocument: (id: number) => http.delete<unknown, { deleted: boolean }>(`/documents/${id}`),
@@ -163,8 +164,8 @@ export const api = {
   submitReview: (user_word_id: number, feedback: string, request_id: string) =>
     http.post<unknown, ReviewResult>('/reviews/submit', { user_word_id, feedback, request_id }),
 
-  overview: () => http.get<unknown, Overview>('/statistics/overview'),
-  daily: (days = 14) => http.get<unknown, DailyCount[]>('/statistics/daily', { params: { days } }),
+  overview: () => http.get<unknown, Overview>('/statistics/overview', { silent: true }),
+  daily: (days = 14) => http.get<unknown, DailyCount[]>('/statistics/daily', { params: { days }, silent: true }),
 
   explain: (id: number, sentence?: string) =>
     http.post<unknown, ExplainResult>(`/ai/words/${id}/explain`, { sentence }),

@@ -1,22 +1,31 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { ElMessage } from 'element-plus'
+import {
+  ElDialog, ElMessage, ElPopconfirm, ElTable, ElTableColumn, ElTag, ElTooltip, ElUpload, vLoading,
+} from 'element-plus'
+import { Refresh } from '@element-plus/icons-vue'
 import { api, type CandidateWord, type DocumentItem } from '../api'
 import { articleQuestion } from '../router'
 import WordAddTable from '../components/WordAddTable.vue'
+import ArtIcon from '../components/ArtIcon.vue'
 
 const docs = ref<DocumentItem[]>([])
 const loading = ref(false)
+const failed = ref(false)
 const uploading = ref(false)
 const wordsDialog = ref(false)
 const adding = ref(false)
 const candidates = ref<CandidateWord[]>([])
-const currentDoc = ref<DocumentItem | null>(null)
+const currentDoc = ref<DocumentItem>()
+const busy = ref<number>()
 
 async function load() {
   loading.value = true
   try {
-    docs.value = await api.documents()
+    docs.value = await api.documents() ?? []
+    failed.value = false
+  } catch {
+    failed.value = true
   } finally {
     loading.value = false
   }
@@ -24,16 +33,19 @@ async function load() {
 
 onMounted(load)
 
-async function upload(option: { file: File }) {
+function validateFile(file: File) {
+  if (/\.(txt|pdf)$/i.test(file.name)) return true
+  ElMessage.warning('请选择 TXT 或 PDF 文件')
+  return false
+}
+
+async function upload({ file }: { file: File }) {
+  if (uploading.value) return
   uploading.value = true
   const form = new FormData()
-  form.append('file', option.file)
+  form.append('file', file)
   try {
-    await fetch('/api/v1/documents', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-      body: form,
-    })
+    await api.uploadDocument(form)
     ElMessage.success('上传成功，正在后台处理')
     await load()
   } finally {
@@ -41,44 +53,36 @@ async function upload(option: { file: File }) {
   }
 }
 
-async function refreshStatus() {
-  const withTasks = docs.value.filter((d) => d.status === 'pending' || d.status === 'processing')
-  for (const doc of withTasks) {
-    const s = await api.documentStatus(doc.id)
-    doc.status = s.status
-    doc.error_message = s.error_message
+async function act(doc: DocumentItem, action: 'words' | 'retry' | 'remove') {
+  if (busy.value) return
+  busy.value = doc.id
+  try {
+    if (action === 'words') {
+      candidates.value = await api.documentWords(doc.id) ?? []
+      currentDoc.value = doc
+      wordsDialog.value = true
+      return
+    }
+    if (action === 'retry') {
+      await api.retryDocument(doc.id)
+      ElMessage.success('已重新排队')
+    } else {
+      await api.deleteDocument(doc.id)
+      ElMessage.success('已删除')
+    }
+    await load()
+  } catch {
+    // The shared HTTP client displays the server's error message.
+  } finally {
+    busy.value = undefined
   }
-  await load()
 }
 
-async function showWords(doc: DocumentItem) {
-  currentDoc.value = doc
-  const words = await api.documentWords(doc.id)
-  if (currentDoc.value.id !== doc.id || wordsDialog.value) return
-  candidates.value = words
-  wordsDialog.value = true
-}
-
-async function retry(doc: DocumentItem) {
-  await api.retryDocument(doc.id)
-  ElMessage.success('已重新排队')
-  await load()
-}
-
-async function remove(doc: DocumentItem) {
-  await api.deleteDocument(doc.id)
-  ElMessage.success('已删除')
-  await load()
-}
-
-function statusTag(status: string) {
-  const map: Record<string, { type: string; label: string }> = {
-    pending: { type: 'info', label: '等待处理' },
-    processing: { type: 'warning', label: '处理中' },
-    completed: { type: 'success', label: '已完成' },
-    failed: { type: 'danger', label: '失败' },
-  }
-  return map[status] || { type: 'info', label: status }
+const status: Record<string, { type: 'info' | 'warning' | 'success' | 'danger'; label: string }> = {
+  pending: { type: 'info', label: '等待处理' },
+  processing: { type: 'warning', label: '处理中' },
+  completed: { type: 'success', label: '已完成' },
+  failed: { type: 'danger', label: '失败' },
 }
 
 function markAdded(ids: number[]) {
@@ -91,78 +95,137 @@ function markAdded(ids: number[]) {
 
 <template>
   <div>
-    <el-card>
-      <template #header>
-        <div class="head">
-          <span>我的资料</span>
-          <el-button size="small" @click="refreshStatus">刷新状态</el-button>
-        </div>
-      </template>
-      <el-upload :show-file-list="false" :http-request="upload" accept=".txt,.pdf">
-        <el-button type="primary" :loading="uploading">上传 TXT / PDF</el-button>
-      </el-upload>
+    <header class="page-heading">
+      <h1><ArtIcon name="folder" />我的资料</h1>
+      <el-button :icon="Refresh" :loading="loading" :disabled="uploading || !!busy" @click="load">刷新状态</el-button>
+    </header>
+    <el-upload class="upload" drag :show-file-list="false" :http-request="upload" accept=".txt,.pdf"
+      :disabled="uploading || loading" :before-upload="validateFile">
+      <ArtIcon name="upload" />
+      <div>
+        <h2>{{ uploading ? '正在上传…' : '拖放英文文章到这里' }}</h2>
+        <p>支持 UTF-8 编码的 TXT 和文字版 PDF，处理完成后即可选词和提问。</p>
+      </div>
+      <span class="action">{{ uploading ? '上传中' : '上传 TXT / PDF' }}</span>
+    </el-upload>
 
-      <el-table :data="docs" v-loading="loading" class="table">
-        <el-table-column prop="filename" label="文件名" />
-        <el-table-column label="类型" width="64">
-          <template #default="{ row }">{{ row.file_type.toUpperCase() }}</template>
-        </el-table-column>
-        <el-table-column label="状态" width="96">
+    <section class="panel library">
+      <div class="section-heading">
+        <h2>文章列表 <span class="count">{{ docs.length }}</span></h2>
+        <small v-if="docs.some(doc => ['pending', 'processing'].includes(doc.status))">有文章正在处理，点击「刷新状态」查看进度</small>
+      </div>
+      <div v-if="failed" class="blank-state" role="alert">
+        <ArtIcon name="folder" />
+        <h3>暂时无法加载资料</h3>
+        <el-button @click="load">重新加载</el-button>
+      </div>
+      <el-table v-else :data="docs" v-loading="loading" row-key="id">
+        <template #empty>
+          <div v-if="!loading" class="blank-state">
+            <ArtIcon name="folder" /><h3>还没有文章</h3>
+            <p>上传一篇英文文章，就能从原句中挑选生词。</p>
+          </div>
+        </template>
+        <el-table-column label="文件名" min-width="230">
           <template #default="{ row }">
-            <el-tag :type="statusTag(row.status).type">{{ statusTag(row.status).label }}</el-tag>
+            <div class="filename">
+              <span class="format" :class="{ pdf: row.file_type.toLowerCase() === 'pdf' }">{{ row.file_type.toUpperCase() }}</span>
+              <strong>{{ row.filename }}</strong>
+            </div>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="154" fixed="right">
+        <el-table-column label="上传日期" width="125">
+          <template #default="{ row }">{{ row.created_at?.slice(0,10) }}</template>
+        </el-table-column>
+        <el-table-column label="状态" width="125">
           <template #default="{ row }">
-            <el-button v-if="row.status === 'completed'" link type="primary" @click="showWords(row)">词汇</el-button>
-            <router-link v-if="row.status === 'completed'" class="ask" :to="articleQuestion(row.id)">提问</router-link>
-            <el-button v-if="row.status === 'failed'" link type="warning" @click="retry(row)">重试</el-button>
-            <el-button link type="danger" @click="remove(row)">删除</el-button>
+            <el-tooltip :disabled="row.status !== 'failed' || !row.error_message" :content="row.error_message" placement="top" :show-after="200">
+              <el-tag :type="status[row.status]?.type ?? 'info'" :disable-transitions="true" round>
+                {{ status[row.status]?.label ?? row.status }}
+              </el-tag>
+            </el-tooltip>
+          </template>
+        </el-table-column>
+        <!-- @vue-generic {DocumentItem} -->
+        <el-table-column label="操作" width="194" align="right">
+          <template #default="{ row }">
+            <div class="operations">
+              <template v-if="row.status === 'completed'">
+                <el-button link type="primary" :loading="busy === row.id" :disabled="!!busy" @click="act(row, 'words')">查看词汇</el-button>
+                <router-link :to="articleQuestion(row.id)">提问</router-link>
+              </template>
+              <el-button v-if="row.status === 'failed'" link type="primary" :disabled="!!busy" @click="act(row, 'retry')">重试</el-button>
+              <el-popconfirm title="确定删除这篇资料？" confirm-button-text="删除" cancel-button-text="取消"
+                width="218" @confirm="act(row, 'remove')">
+                <template #reference>
+                  <el-button link type="danger" :disabled="!!busy">删除</el-button>
+                </template>
+              </el-popconfirm>
+            </div>
           </template>
         </el-table-column>
       </el-table>
-    </el-card>
+    </section>
 
     <el-dialog
       v-model="wordsDialog"
       :title="`${currentDoc?.filename} 的候选词汇`"
-      width="min(880px, 94vw)"
-      top="8vh"
+      width="min(1024px, 92vw)"
+      top="7vh"
       destroy-on-close
       :close-on-click-modal="!adding"
       :close-on-press-escape="!adding"
       :show-close="!adding"
     >
-      <WordAddTable
-        v-model:adding="adding"
-        :words="candidates"
-        max-height="58vh"
-        empty-text="这篇资料暂无候选词汇"
-        @added="markAdded"
-      >
-        <el-table-column prop="form" label="文中形式" min-width="112" />
-        <el-table-column prop="context_meaning" label="语境释义" min-width="112" />
-        <el-table-column prop="sentence" label="原文句子" min-width="176" show-overflow-tooltip />
+      <WordAddTable v-model:adding="adding" :words="candidates" max-height="58vh"
+        empty-text="这篇资料暂无候选词汇" @added="markAdded">
+        <el-table-column prop="form" label="文中形式" min-width="108" />
+        <el-table-column prop="context_meaning" label="语境释义" min-width="120" />
+        <el-table-column prop="sentence" label="原文句子" min-width="270" />
       </WordAddTable>
     </el-dialog>
   </div>
 </template>
 
 <style scoped>
-.head {
+.upload :deep(.el-upload-dragger) {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 23px;
+  padding: 33px clamp(24px, 3vw, 46px);
+  border: 2px dashed #93dafa;
+  background: #f0faff;
+  border-radius: var(--round);
+  text-align: left;
 }
-.table {
-  margin-top: 16px;
+.upload :deep(.el-upload-dragger:hover), .upload :deep(.el-upload-dragger.is-dragover) {
+  background: #e5f7ff;
+  border-color: var(--blue);
 }
-.ask {
-  display: inline-block;
-  margin: 0 12px;
-  color: var(--el-color-primary);
-  text-decoration: none;
-  vertical-align: middle;
+.upload .art-icon { width: 74px; }
+.upload h2 { color: #235a76; }
+.upload p { margin-top: 5px; color: #4a728a; font-size: 14px; }
+.upload .action { margin-left: auto; white-space: nowrap; }
+.library { padding: 24px; margin-top: 26px; }
+.library .blank-state { line-height: 1.6; }
+.library .blank-state p { font-size: 14px; }
+.filename, .operations { display: flex; align-items: center; gap: 14px; }
+.filename strong { font-size: 15px; font-weight: 650; color: var(--ink); }
+.format {
+  border-radius: 9px;
+  background: #e6f6ff;
+  border-bottom: 3px solid #c4ecff;
+  color: #0f95cd;
+  padding: 8px 0 5px;
+  font-size: 12px;
+  text-align: center;
+  font-weight: 800;
+  width: 40px;
+  flex: none;
 }
-.ask:hover { text-decoration: underline; }
+.pdf { color: #e0524f; background: #fff0f0; border-color: #ffdad9; }
+.operations { justify-content: flex-end; }
+.operations a { font-weight: 650; }
+.operations a:hover { text-decoration: underline; }
+.operations .el-button { margin: 0; }
 </style>
